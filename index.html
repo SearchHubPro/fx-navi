@@ -249,6 +249,8 @@ const FXA = (() => {
     return best;
   }
 
+  const ago = k => k === 0 ? '最新の足で' : `${k}本前に`;
+
   // ---------- まとめて分析 ----------
   function analyze(cs) {
     const c = cs.map(k => k.close), n = cs.length, L = n - 1;
@@ -265,8 +267,8 @@ const FXA = (() => {
     const gc = lastCross(ind.maS, ind.maL, P.crossRecent);
     if (gc) {
       signs.push(gc.dir > 0
-        ? { key: 'gc', name: 'ゴールデンクロス', dir: 1, score: 2, text: `${L - gc.i}本前に発生`, help: '短い期間の平均線が長い期間の平均線を下から上に抜けた。上がり始めの合図とされる' }
-        : { key: 'dc', name: 'デッドクロス', dir: -1, score: -2, text: `${L - gc.i}本前に発生`, help: '短い期間の平均線が長い期間の平均線を上から下に抜けた。下がり始めの合図とされる' });
+        ? { key: 'gc', name: 'ゴールデンクロス', dir: 1, score: 2, text: ago(L - gc.i) + '発生', help: '短い期間の平均線が長い期間の平均線を下から上に抜けた。上がり始めの合図とされる' }
+        : { key: 'dc', name: 'デッドクロス', dir: -1, score: -2, text: ago(L - gc.i) + '発生', help: '短い期間の平均線が長い期間の平均線を上から下に抜けた。下がり始めの合図とされる' });
     } else {
       const up = ind.maS[L] > ind.maL[L];
       signs.push({ key: 'trend', name: up ? '平均線は上向きの並び' : '平均線は下向きの並び', dir: up ? 1 : -1, score: up ? 1 : -1,
@@ -283,8 +285,8 @@ const FXA = (() => {
     // 2) MACD
     const mc = lastCross(ind.macd.line, ind.macd.sig, 3);
     if (mc) signs.push(mc.dir > 0
-      ? { key: 'macd', name: 'MACD 買いクロス', dir: 1, score: 1, text: `${L - mc.i}本前`, help: '勢いを表す線がシグナル線を上に抜けた。上向きの勢いが出てきた' }
-      : { key: 'macd', name: 'MACD 売りクロス', dir: -1, score: -1, text: `${L - mc.i}本前`, help: '勢いを表す線がシグナル線を下に抜けた。下向きの勢いが出てきた' });
+      ? { key: 'macd', name: 'MACD 買いクロス', dir: 1, score: 1, text: ago(L - mc.i) + '発生', help: '勢いを表す線がシグナル線を上に抜けた。上向きの勢いが出てきた' }
+      : { key: 'macd', name: 'MACD 売りクロス', dir: -1, score: -1, text: ago(L - mc.i) + '発生', help: '勢いを表す線がシグナル線を下に抜けた。下向きの勢いが出てきた' });
 
     // 3) RSI
     const r = ind.rsi[L];
@@ -304,7 +306,7 @@ const FXA = (() => {
       const nm = top ? '三尊' : '逆三尊';
       if (hs.state === 'confirmed') {
         signs.push({ key: top ? 'hs' : 'ihs', name: `${nm} 完成`, dir: top ? -1 : 1, score: top ? -3 : 3,
-          text: `${L - hs.breakIndex}本前にネックライン${top ? '割れ' : '超え'}`,
+          text: `${ago(L - hs.breakIndex)}ネックライン${top ? '割れ' : '超え'}`,
           help: top ? '山が3つ(真ん中が一番高い)できて、谷を結んだ線(ネックライン)を下に割った。天井を付けた形とされる'
                     : '谷が3つ(真ん中が一番低い)できて、山を結んだ線(ネックライン)を上に抜けた。底を付けた形とされる' });
         markers.push({ i: hs.breakIndex, dir: top ? -1 : 1, text: nm });
@@ -367,7 +369,7 @@ const chart = LC.createChart($("chart"), {
   rightPriceScale: { borderColor: "#262c36" },
   timeScale: { borderColor: "#262c36", timeVisible: true, secondsVisible: false, rightOffset: 4 },
   crosshair: { mode: LC.CrosshairMode.Normal },
-  localization: { locale: "ja-JP", priceFormatter: p => p.toFixed(3) },
+  localization: { locale: "ja-JP" },
 });
 const S = {
   candle: chart.addSeries(LC.CandlestickSeries, { upColor: "#ef5350", downColor: "#26a69a", borderVisible: false, wickUpColor: "#ef5350", wickDownColor: "#26a69a", priceFormat: { type: "price", precision: 3, minMove: 0.001 } }),
