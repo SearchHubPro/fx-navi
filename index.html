@@ -28,16 +28,18 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
   .judge{display:flex;align-items:center;gap:12px}
   .jbadge{min-width:108px;text-align:center;border-radius:12px;padding:10px 8px;font-weight:800;font-size:22px}
+  .jbadge small{display:block;font-size:12px;font-weight:600;margin-top:2px}
   .jbadge.buy{background:rgba(239,83,80,.15);color:var(--buy);border:1px solid rgba(239,83,80,.5)}
   .jbadge.sell{background:rgba(38,166,154,.15);color:var(--sell);border:1px solid rgba(38,166,154,.5)}
   .jbadge.wait{background:#20252e;color:var(--wait);border:1px solid var(--line)}
   .jinfo{flex:1;font-size:13px;color:var(--sub);line-height:1.6}
-  .jinfo b{color:var(--text)}
-  .meter{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sell),#3a414d 45%,#3a414d 55%,var(--buy));position:relative;margin-top:6px}
-  .meter i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;transform:translateX(-2px);transition:left .4s}
-  .chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-  .chip{font-size:12px;padding:3px 8px;border-radius:999px;background:#20252e;color:var(--sub)}
-  .chip.buy{color:var(--buy)} .chip.sell{color:var(--sell)}
+  .jinfo b{color:var(--text);font-size:15px}
+  .bar{height:8px;border-radius:4px;background:#2a303a;position:relative;margin:4px 0 6px;overflow:hidden}
+  .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .4s}
+  .grps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+  .grp{text-align:center;background:#1d222b;border-radius:8px;padding:6px 2px;font-size:11px;color:var(--sub)}
+  .grp b{display:block;font-size:15px;margin-top:2px;color:var(--wait)}
+  .grp.buy b{color:var(--buy)} .grp.sell b{color:var(--sell)}
   .tabs{display:flex;gap:6px;margin-bottom:8px}
   .tabs button{flex:1;background:#20252e;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:9px 0;font-size:14px;font-weight:600}
   .tabs button.on{background:var(--accent);color:#111;border-color:var(--accent)}
@@ -45,10 +47,11 @@
   .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin:6px 2px 0}
   .legend span::before{content:"";display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle;background:var(--c)}
   h2{font-size:14px;margin:2px 2px 8px;color:var(--sub);font-weight:600}
-  .sign{display:flex;gap:10px;padding:10px 2px;border-top:1px solid var(--line)}
-  .sign:first-of-type{border-top:none}
+  h3{font-size:13px;margin:12px 2px 2px;color:var(--accent);font-weight:700;display:flex;justify-content:space-between}
+  h3 span{color:var(--sub);font-weight:500}
+  .sign{display:flex;gap:10px;padding:9px 2px;border-top:1px solid var(--line)}
   .arrow{width:34px;height:34px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
-  .arrow.buy{background:rgba(239,83,80,.15);color:var(--buy)} .arrow.sell{background:rgba(38,166,154,.15);color:var(--sell)}
+  .arrow.buy{background:rgba(239,83,80,.15);color:var(--buy)} .arrow.sell{background:rgba(38,166,154,.15);color:var(--sell)} .arrow.neu{background:#20252e;color:var(--wait)}
   .sname{font-weight:700} .stext{font-size:12px;color:var(--accent);margin-left:6px;font-weight:500}
   .shelp{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.55}
   .empty{color:var(--sub);font-size:13px;padding:6px 2px}
@@ -60,6 +63,19 @@
   .disc{font-size:11px;color:#6b7381;text-align:center;line-height:1.6;padding:6px 12px 0}
   .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:4px;vertical-align:middle}
   .dot.live{background:#3ddc84;box-shadow:0 0 6px #3ddc84}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
+  th,td{padding:6px 4px;border-top:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--sub);font-weight:500;font-size:12px}
+  .big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+  .kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .kpi div{background:#1d222b;border-radius:10px;padding:8px}
+  .kpi small{color:var(--sub);font-size:11px;display:block}
+  #eqchart{height:200px;margin-top:8px;border-radius:10px;overflow:hidden}
+  .seg{display:flex;background:#20252e;border-radius:10px;padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:none;color:var(--sub);padding:8px 0;border-radius:8px;font-size:13px;font-weight:600}
+  .seg button.on{background:#323a46;color:var(--text)}
+  .pos{font-size:13px;padding:6px 2px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -70,14 +86,16 @@
 <main>
   <section class="card">
     <div class="judge">
-      <div class="jbadge wait" id="jbadge">様子見</div>
+      <div class="jbadge wait" id="jbadge">様子見<small id="jconf">信頼度 -</small></div>
       <div class="jinfo">
-        <div>総合点 <b id="jtotal">0</b>(5分足のサイン+大きな流れ)</div>
-        <div class="meter"><i id="jmeter" style="left:50%"></i></div>
-        <div class="chips"><span class="chip" id="t15">15分足:-</span><span class="chip" id="t60">1時間足:-</span></div>
+        <div>信頼度 <b id="jconf2">-</b></div>
+        <div class="bar"><i id="jbar" style="width:0"></i></div>
+        <div id="jcalib">過去の的中率 -</div>
+        <div id="jtrend" style="font-size:12px"></div>
       </div>
     </div>
-    <div class="note" style="margin-top:8px">+4以上で「買い寄り」、-4以下で「売り寄り」。決めるのは自分です。</div>
+    <div class="grps" id="grps"></div>
+    <div class="note">5つのグループのうち3つ以上が同じ向きなら「買い寄り」「売り寄り」。信頼度はサインのそろい具合、的中率は過去1年で似た信頼度のとき±10銭のどちらに先に届いたか。決めるのは自分です。</div>
   </section>
 
   <div class="tabs" id="tabs">
@@ -87,7 +105,7 @@
   </div>
   <div id="chart"></div>
   <div class="legend">
-    <span style="--c:#f0b429">平均線25本</span><span style="--c:#5b9cf6">平均線75本</span><span style="--c:#6b7381">ボリンジャー±2σ</span><span style="--c:#c792ea">三尊ライン</span>
+    <span style="--c:#f0b429">平均線25本</span><span style="--c:#5b9cf6">平均線75本</span><span style="--c:#6b7381">ボリンジャー±2σ</span><span style="--c:#c792ea">形のライン</span>
   </div>
 
   <section class="card" style="margin-top:10px">
@@ -96,10 +114,18 @@
   </section>
 
   <section class="card">
+    <h2>統計(仮の売買 1万通貨・資金20万円・25倍)</h2>
+    <div class="seg" id="statSeg"><button data-s="live" class="on">今の記録</button><button data-s="bt">過去1年の検証</button></div>
+    <div id="stats"><div class="empty">読み込み中…</div></div>
+    <div id="eqchart"></div>
+    <div class="note">ど短期:通知の向きで持ち、+10銭で利確・-10銭で損切り。短期:通知の向きで持ち、逆の通知が来たら決済して逆向きに持ち直す。スプレッド0.2銭込み。</div>
+  </section>
+
+  <section class="card">
     <h2>通知</h2>
     <button class="btn" id="pushBtn">通知をオンにする</button>
     <button class="btn ghost" id="testBtn" style="display:none">テスト通知を送る</button>
-    <div class="note" id="pushNote">「買い寄り」「売り寄り」に変わった時と、三尊・逆三尊が完成した時に通知します。5分ごとにサーバーで判定するので、アプリを閉じていても届きます。<br>iPhoneは「ホーム画面に追加」したアプリから通知をオンにしてください。</div>
+    <div class="note" id="pushNote">「買い寄り」「売り寄り」に変わった時と、三尊・ダブルトップ・三角持ち合いなど大きな形が完成した時に通知します。5分ごとにサーバーで判定するので、アプリを閉じていても届きます。<br>iPhoneは「ホーム画面に追加」したアプリから通知をオンにしてください。</div>
     <div id="hist"></div>
   </section>
 
@@ -108,33 +134,40 @@
 
 <script>
 // =========================================================
-// ドル円ナビ 分析ロジック(画面とサーバーで同じものを使う)
-//   candles: [{time(秒), open, high, low, close}] 古い順
-//   すべて「確定した足」だけで判定する(作りかけの足は呼ぶ側で外す)
+// ドル円ナビ 分析ロジック v2(画面・サーバー・検証で同じものを使う)
+//   candles: [{time(秒), open, high, low, close}] 古い順・確定した足だけ
+//   サインは5グループ: trend(流れ) mom(勢い) pattern(形) price(値動き) higher(上の時間足)
 // =========================================================
 const FXA = (() => {
   const P = {
-    maShort: 25, maLong: 75,        // ゴールデンクロス/デッドクロスの移動平均
-    rsi: 14, rsiHigh: 70, rsiLow: 30,
-    bb: 20, bbK: 2,
-    macdFast: 12, macdSlow: 26, macdSig: 9,
-    pivot: 5,                        // 三尊の山・谷を見つける幅(前後5本)
-    crossRecent: 6,                  // 何本以内のクロスを「出たばかり」とするか
-    patternRecent: 12,               // ネックライン割れから何本以内を有効とするか
-    judgeLine: 4,                    // 合計がこれ以上で買い寄り/以下で売り寄り
+    maFast: 5, maShort: 25, maLong: 75,
+    rsi: 14, bb: 20, bbK: 2, macdFast: 12, macdSlow: 26, macdSig: 9,
+    pivot: 5, crossRecent: 6, patternRecent: 12,
+    groupCap: { trend: 3, mom: 3, pattern: 3, price: 3, higher: 2 },
+    needGroups: 3,                  // 何グループそろったら買い寄り/売り寄りにするか
+    spread: 0.002,                  // スプレッド(0.2銭)
+    tp: 0.10, sl: 0.10,             // ど短期 利確・損切り(10銭)
+    lot: 10000, lev: 25, capital: 200000,
   };
+  const GROUPS = [
+    { key: 'trend', name: '流れ' }, { key: 'mom', name: '勢い' }, { key: 'pattern', name: '形' },
+    { key: 'price', name: '値動き' }, { key: 'higher', name: '上の時間足' },
+  ];
+  const MAJOR = ['hs', 'ihs', 'dtop', 'dbot', 'ttop', 'tbot', 'tri']; // 通知する大きな形
 
-  // ---------- 指標の計算 ----------
+  // ---------- 計算の部品 ----------
+  const nul = n => new Array(n).fill(null);
   function sma(v, n) {
-    const out = new Array(v.length).fill(null); let s = 0;
+    const out = nul(v.length); let s = 0, cnt = 0;
     for (let i = 0; i < v.length; i++) {
-      s += v[i]; if (i >= n) s -= v[i - n];
-      if (i >= n - 1) out[i] = s / n;
+      if (v[i] == null) { s = 0; cnt = 0; continue; }
+      s += v[i]; cnt++; if (cnt > n) { s -= v[i - n]; cnt = n; }
+      if (cnt === n) out[i] = s / n;
     }
     return out;
   }
   function ema(v, n) {
-    const out = new Array(v.length).fill(null); const k = 2 / (n + 1);
+    const out = nul(v.length); const k = 2 / (n + 1);
     const start = v.findIndex(x => x != null); if (start < 0) return out;
     let prev = null;
     for (let i = start; i < v.length; i++) {
@@ -145,8 +178,10 @@ const FXA = (() => {
     }
     return out;
   }
+  function hh(cs, i, n) { let m = -Infinity; for (let j = Math.max(0, i - n + 1); j <= i; j++) m = Math.max(m, cs[j].high); return m; }
+  function ll(cs, i, n) { let m = Infinity; for (let j = Math.max(0, i - n + 1); j <= i; j++) m = Math.min(m, cs[j].low); return m; }
   function rsi(c, n) {
-    const out = new Array(c.length).fill(null); let g = 0, l = 0;
+    const out = nul(c.length); let g = 0, l = 0;
     for (let i = 1; i < c.length; i++) {
       const d = c[i] - c[i - 1]; const up = Math.max(d, 0), dn = Math.max(-d, 0);
       if (i <= n) { g += up; l += dn; if (i === n) { g /= n; l /= n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
@@ -163,10 +198,10 @@ const FXA = (() => {
     }
     return { mid, up, lo };
   }
-  function macd(c, f, s, g) {
-    const ef = ema(c, f), es = ema(c, s);
+  function macd(c) {
+    const ef = ema(c, P.macdFast), es = ema(c, P.macdSlow);
     const line = c.map((_, i) => ef[i] != null && es[i] != null ? ef[i] - es[i] : null);
-    const sig = ema(line, g);
+    const sig = ema(line, P.macdSig);
     const hist = line.map((x, i) => x != null && sig[i] != null ? x - sig[i] : null);
     return { line, sig, hist };
   }
@@ -175,19 +210,86 @@ const FXA = (() => {
       Math.max(k.high - k.low, Math.abs(k.high - cs[i - 1].close), Math.abs(k.low - cs[i - 1].close)));
     return sma(tr, n);
   }
-
-  // a が b を下から上に抜いた足の位置(lookback本以内で一番新しいもの)
+  function stoch(cs, n = 14, ks = 3, ds = 3) {
+    const raw = cs.map((k, i) => { if (i < n - 1) return null; const h = hh(cs, i, n), l = ll(cs, i, n); return h === l ? 50 : (k.close - l) / (h - l) * 100; });
+    const k = sma(raw, ks); return { k, d: sma(k, ds) };
+  }
+  function rci(c, n = 9) {
+    const out = nul(c.length);
+    for (let i = n - 1; i < c.length; i++) {
+      const w = c.slice(i - n + 1, i + 1);
+      const order = w.map((v, j) => ({ v, t: n - j })).sort((a, b) => b.v - a.v); // 高い順に1位
+      let d2 = 0; order.forEach((o, r) => { d2 += (o.t - (r + 1)) ** 2; });
+      out[i] = (1 - 6 * d2 / (n * (n * n - 1))) * 100;
+    }
+    return out;
+  }
+  function cci(cs, n = 20) {
+    const tp = cs.map(k => (k.high + k.low + k.close) / 3), m = sma(tp, n), out = nul(cs.length);
+    for (let i = n - 1; i < cs.length; i++) {
+      let md = 0; for (let j = i - n + 1; j <= i; j++) md += Math.abs(tp[j] - m[i]); md /= n;
+      out[i] = md === 0 ? 0 : (tp[i] - m[i]) / (0.015 * md);
+    }
+    return out;
+  }
+  function ichimoku(cs) {
+    const n = cs.length, ten = nul(n), kij = nul(n), sa = nul(n), sb = nul(n);
+    for (let i = 0; i < n; i++) {
+      if (i >= 8) ten[i] = (hh(cs, i, 9) + ll(cs, i, 9)) / 2;
+      if (i >= 25) kij[i] = (hh(cs, i, 26) + ll(cs, i, 26)) / 2;
+    }
+    // 先行スパンは26本先に描く → 今の足の雲は26本前に計算した値
+    for (let i = 26; i < n; i++) {
+      const j = i - 26;
+      if (ten[j] != null && kij[j] != null) sa[i] = (ten[j] + kij[j]) / 2;
+      if (j >= 51) sb[i] = (hh(cs, j, 52) + ll(cs, j, 52)) / 2;
+    }
+    return { ten, kij, sa, sb };
+  }
+  function psar(cs, step = 0.02, max = 0.2) {
+    const n = cs.length, out = nul(n), dirs = nul(n); if (n < 3) return { sar: out, dir: dirs };
+    let up = cs[1].close >= cs[0].close, af = step, ep = up ? cs[0].high : cs[0].low, sar = up ? cs[0].low : cs[0].high;
+    for (let i = 1; i < n; i++) {
+      sar = sar + af * (ep - sar);
+      if (up) {
+        sar = Math.min(sar, cs[i - 1].low, cs[Math.max(0, i - 2)].low);
+        if (cs[i].low < sar) { up = false; sar = ep; ep = cs[i].low; af = step; }
+        else if (cs[i].high > ep) { ep = cs[i].high; af = Math.min(max, af + step); }
+      } else {
+        sar = Math.max(sar, cs[i - 1].high, cs[Math.max(0, i - 2)].high);
+        if (cs[i].high > sar) { up = true; sar = ep; ep = cs[i].high; af = step; }
+        else if (cs[i].low < ep) { ep = cs[i].low; af = Math.min(max, af + step); }
+      }
+      out[i] = sar; dirs[i] = up ? 1 : -1;
+    }
+    return { sar: out, dir: dirs };
+  }
+  function adx(cs, n = 14) {
+    const len = cs.length, adxO = nul(len), pdi = nul(len), mdi = nul(len);
+    let tr = 0, pdm = 0, mdm = 0, dxs = [], ad = null;
+    for (let i = 1; i < len; i++) {
+      const up = cs[i].high - cs[i - 1].high, dn = cs[i - 1].low - cs[i].low;
+      const p = up > dn && up > 0 ? up : 0, m = dn > up && dn > 0 ? dn : 0;
+      const t = Math.max(cs[i].high - cs[i].low, Math.abs(cs[i].high - cs[i - 1].close), Math.abs(cs[i].low - cs[i - 1].close));
+      if (i <= n) { tr += t; pdm += p; mdm += m; if (i < n) continue; }
+      else { tr = tr - tr / n + t; pdm = pdm - pdm / n + p; mdm = mdm - mdm / n + m; }
+      const P_ = tr ? 100 * pdm / tr : 0, M_ = tr ? 100 * mdm / tr : 0; pdi[i] = P_; mdi[i] = M_;
+      const dx = P_ + M_ ? 100 * Math.abs(P_ - M_) / (P_ + M_) : 0;
+      if (ad == null) { dxs.push(dx); if (dxs.length === n) ad = dxs.reduce((a, b) => a + b) / n; }
+      else ad = (ad * (n - 1) + dx) / n;
+      adxO[i] = ad;
+    }
+    return { adx: adxO, pdi, mdi };
+  }
   function lastCross(a, b, lookback) {
     const n = a.length;
     for (let i = n - 1; i >= Math.max(1, n - lookback); i--) {
-      if ([a[i], b[i], a[i - 1], b[i - 1]].some(x => x == null)) continue;
+      if (a[i] == null || b[i] == null || a[i - 1] == null || b[i - 1] == null) continue;
       if (a[i - 1] <= b[i - 1] && a[i] > b[i]) return { i, dir: 1 };
       if (a[i - 1] >= b[i - 1] && a[i] < b[i]) return { i, dir: -1 };
     }
     return null;
   }
-
-  // ---------- 三尊・逆三尊 ----------
   function pivots(cs, w) {
     const out = [];
     for (let i = w; i < cs.length - w; i++) {
@@ -200,7 +302,6 @@ const FXA = (() => {
       if (hi) out.push({ i, type: 'H', p: cs[i].high });
       if (lo) out.push({ i, type: 'L', p: cs[i].low });
     }
-    // 山と谷が交互になるように、同じ種類が続いたら強いほうだけ残す
     const alt = [];
     for (const pv of out) {
       const last = alt[alt.length - 1];
@@ -211,118 +312,259 @@ const FXA = (() => {
     return alt;
   }
 
-  // top=true で三尊(天井)、false で逆三尊(底)
+  // ---------- チャートの形 ----------
+  function findBreak(cs, from, lineAt, sgn, stopAt) {
+    for (let i = from; i < cs.length; i++) {
+      if (sgn * (cs[i].close - lineAt(i)) < 0) return i;
+      if (stopAt && stopAt(i)) return -1;
+    }
+    return null;
+  }
   function headShoulders(cs, piv, a, top) {
-    const n = cs.length; const want = top ? ['H', 'L', 'H', 'L', 'H'] : ['L', 'H', 'L', 'H', 'L'];
-    let best = null;
+    const n = cs.length, want = top ? 'HLHLH' : 'LHLHL', sgn = top ? 1 : -1; let best = null;
     for (let s = piv.length - 5; s >= 0 && s >= piv.length - 9; s--) {
-      const q = piv.slice(s, s + 5);
-      if (q.some((x, k) => x.type !== want[k])) continue;
-      const [ls, t1, hd, t2, rs] = q;
-      const unit = a[hd.i] || Math.abs(hd.p - t1.p) / 3;
-      const sgn = top ? 1 : -1;
-      // 頭が両肩より目立って高い(逆三尊は低い)
+      const q = piv.slice(s, s + 5); if (q.map(x => x.type).join('') !== want) continue;
+      const [ls, t1, hd, t2, rs] = q; const unit = a[hd.i] || Math.abs(hd.p - t1.p) / 3;
       if (sgn * (hd.p - ls.p) < 0.5 * unit || sgn * (hd.p - rs.p) < 0.5 * unit) continue;
-      // 両肩の高さがだいたい揃っている
-      const neckAvg = (t1.p + t2.p) / 2; const headH = Math.abs(hd.p - neckAvg);
-      if (Math.abs(ls.p - rs.p) > 0.5 * headH) continue;
-      // 肩はネックラインより上(逆三尊は下)
+      const headH = Math.abs(hd.p - (t1.p + t2.p) / 2); if (Math.abs(ls.p - rs.p) > 0.5 * headH) continue;
       const neckAt = i => t1.p + (t2.p - t1.p) * (i - t1.i) / (t2.i - t1.i);
       if (sgn * (ls.p - neckAt(ls.i)) <= 0 || sgn * (rs.p - neckAt(rs.i)) <= 0) continue;
-      // 左右の幅が極端に違わない
       const wl = hd.i - ls.i, wr = rs.i - hd.i; if (wl > 3 * wr || wr > 3 * wl) continue;
-      // 右肩のあとにネックラインを終値で割ったか
-      let brk = null;
-      for (let i = rs.i + 1; i < n; i++) {
-        if (sgn * (cs[i].close - neckAt(i)) < 0) { brk = i; break; }
-        // 頭を超えたら形が崩れた
-        if (sgn * ((top ? cs[i].high : cs[i].low) - hd.p) > 0) break;
-      }
-      const res = {
-        top, points: { ls, t1, hd, t2, rs }, breakIndex: brk,
-        neck: { i1: t1.i, p1: t1.p, i2: n - 1, p2: neckAt(n - 1) },
-        target: brk != null ? neckAt(brk) - sgn * headH : null,
-      };
+      const brk = findBreak(cs, rs.i + 1, neckAt, sgn, i => sgn * ((top ? cs[i].high : cs[i].low) - hd.p) > 0);
+      if (brk === -1) continue;
+      const res = { key: top ? 'hs' : 'ihs', name: top ? '三尊' : '逆三尊', dir: -sgn, anchor: hd.i, breakIndex: brk,
+        points: [ls, t1, hd, t2, rs], lines: [[{ i: t1.i, p: t1.p }, { i: n - 1, p: neckAt(n - 1) }]],
+        neckNow: neckAt(n - 1), target: brk != null ? neckAt(brk) - sgn * headH : null };
       if (brk != null && n - 1 - brk <= P.patternRecent) return { ...res, state: 'confirmed' };
       if (brk == null && n - 1 - rs.i <= P.patternRecent * 2) best = best || { ...res, state: 'forming' };
     }
     return best;
   }
+  // ダブル(k=2) / トリプル(k=3) トップ・ボトム
+  function multiTop(cs, piv, a, top, k) {
+    const n = cs.length, sgn = top ? 1 : -1, len = 2 * k - 1;
+    const want = (top ? 'HL' : 'LH').repeat(k).slice(0, len);
+    for (let s = piv.length - len; s >= 0 && s >= piv.length - len - 3; s--) {
+      const q = piv.slice(s, s + len); if (q.map(x => x.type).join('') !== want) continue;
+      const peaks = q.filter((_, j) => j % 2 === 0), troughs = q.filter((_, j) => j % 2 === 1);
+      const unit = a[peaks[peaks.length - 1].i] || 0.02, tol = Math.max(0.35 * unit, 0.01);
+      const pmax = Math.max(...peaks.map(x => x.p)), pmin = Math.min(...peaks.map(x => x.p));
+      if (pmax - pmin > tol) continue;
+      const neck = top ? Math.min(...troughs.map(x => x.p)) : Math.max(...troughs.map(x => x.p));
+      const depth = Math.abs((top ? pmax : pmin) - neck); if (depth < 1.5 * unit) continue;
+      if (peaks[peaks.length - 1].i - peaks[0].i < 8 * (k - 1)) continue;
+      const last = peaks[peaks.length - 1], extreme = top ? pmax : pmin;
+      const brk = findBreak(cs, last.i + 1, () => neck, sgn, i => sgn * ((top ? cs[i].high : cs[i].low) - extreme) > tol);
+      if (brk == null || brk === -1 || n - 1 - brk > P.patternRecent) continue;
+      const names = { 2: top ? 'ダブルトップ' : 'ダブルボトム', 3: top ? 'トリプルトップ' : 'トリプルボトム' };
+      const keys = { 2: top ? 'dtop' : 'dbot', 3: top ? 'ttop' : 'tbot' };
+      return { key: keys[k], name: names[k], dir: -sgn, state: 'confirmed', anchor: last.i, breakIndex: brk,
+        points: q, lines: [[{ i: q[0].i, p: neck }, { i: n - 1, p: neck }]], target: neck - sgn * depth };
+    }
+    return null;
+  }
+  function triangle(cs, piv, a) {
+    const n = cs.length, H = piv.filter(x => x.type === 'H').slice(-2), L = piv.filter(x => x.type === 'L').slice(-2);
+    if (H.length < 2 || L.length < 2) return null;
+    const start = Math.min(H[0].i, L[0].i), end = Math.max(H[1].i, L[1].i);
+    if (end - start < 20) return null;
+    const up = i => H[0].p + (H[1].p - H[0].p) * (i - H[0].i) / (H[1].i - H[0].i);
+    const lo = i => L[0].p + (L[1].p - L[0].p) * (i - L[0].i) / (L[1].i - L[0].i);
+    const unit = a[end] || 0.02, flat = 0.3 * unit;
+    const su = H[1].p - H[0].p, sl = L[1].p - L[0].p;
+    if (su > flat || sl < -flat) return null;
+    if (Math.abs(su) <= flat && Math.abs(sl) <= flat) return null;
+    const w0 = up(start) - lo(start), w1 = up(end) - lo(end);
+    if (w0 <= 0 || w1 <= 0 || w1 > 0.7 * w0) return null;
+    for (let i = end + 1; i < n; i++) {
+      if (cs[i].close > up(i)) return mk(i, 1);
+      if (cs[i].close < lo(i)) return mk(i, -1);
+    }
+    return null;
+    function mk(i, d) {
+      if (n - 1 - i > P.patternRecent) return null;
+      return { key: 'tri', name: d > 0 ? '三角持ち合い上抜け' : '三角持ち合い下抜け', dir: d, state: 'confirmed', anchor: end, breakIndex: i,
+        points: [], lines: [[{ i: H[0].i, p: H[0].p }, { i: n - 1, p: up(n - 1) }], [{ i: L[0].i, p: L[0].p }, { i: n - 1, p: lo(n - 1) }]],
+        target: d > 0 ? up(i) + w0 : lo(i) - w0 };
+    }
+  }
 
   const ago = k => k === 0 ? '最新の足で' : `${k}本前に`;
+  const S = (group, key, name, score, text, help) => ({ group, key, name, score, text, help });
 
   // ---------- まとめて分析 ----------
   function analyze(cs) {
     const c = cs.map(k => k.close), n = cs.length, L = n - 1;
     const ind = {
-      maS: sma(c, P.maShort), maL: sma(c, P.maLong),
-      rsi: rsi(c, P.rsi), bb: bollinger(c, P.bb, P.bbK),
-      macd: macd(c, P.macdFast, P.macdSlow, P.macdSig), atr: atr(cs, 14),
+      maF: sma(c, P.maFast), maS: sma(c, P.maShort), maL: sma(c, P.maLong),
+      rsi: rsi(c, P.rsi), bb: bollinger(c, P.bb, P.bbK), macd: macd(c), atr: atr(cs, 14),
     };
-    const signs = [];      // {key, name, dir(+1買い/-1売り/0), score, text, help}
-    const markers = [];    // チャートに付ける印 {i, dir, text}
-    if (n < P.maLong + 5) return { ind, signs, markers, total: 0, judge: 'wait', patterns: [], last: cs[L] };
+    const signs = [], markers = [], patterns = [];
+    if (n < 120) return { ind, signs, markers, patterns, groups: emptyGroups(), last: cs[L] };
+    const unit = ind.atr[L] || 0.02;
 
-    // 1) ゴールデンクロス / デッドクロス
+    // ===== 流れ =====
     const gc = lastCross(ind.maS, ind.maL, P.crossRecent);
-    if (gc) {
-      signs.push(gc.dir > 0
-        ? { key: 'gc', name: 'ゴールデンクロス', dir: 1, score: 2, text: ago(L - gc.i) + '発生', help: '短い期間の平均線が長い期間の平均線を下から上に抜けた。上がり始めの合図とされる' }
-        : { key: 'dc', name: 'デッドクロス', dir: -1, score: -2, text: ago(L - gc.i) + '発生', help: '短い期間の平均線が長い期間の平均線を上から下に抜けた。下がり始めの合図とされる' });
-    } else {
+    if (gc) signs.push(gc.dir > 0
+      ? S('trend', 'gc', 'ゴールデンクロス', 2, ago(L - gc.i) + '発生', '短い平均線(25本)が長い平均線(75本)を下から上に抜けた。上がり始めの合図')
+      : S('trend', 'dc', 'デッドクロス', -2, ago(L - gc.i) + '発生', '短い平均線(25本)が長い平均線(75本)を上から下に抜けた。下がり始めの合図'));
+    else {
       const up = ind.maS[L] > ind.maL[L];
-      signs.push({ key: 'trend', name: up ? '平均線は上向きの並び' : '平均線は下向きの並び', dir: up ? 1 : -1, score: up ? 1 : -1,
-        text: up ? '短期線が長期線の上' : '短期線が長期線の下', help: '短い平均線が長い平均線より上なら上昇の流れ、下なら下降の流れ' });
+      signs.push(S('trend', 'ma', up ? '平均線は上向きの並び' : '平均線は下向きの並び', up ? 1 : -1, up ? '25本線が75本線の上' : '25本線が75本線の下', '短い平均線が長い平均線より上なら上昇の流れ、下なら下降の流れ'));
     }
-    // チャート用に、見えている範囲のクロスを全部印にする
     for (let i = 1; i < n; i++) {
       const a0 = ind.maS[i - 1], b0 = ind.maL[i - 1], a1 = ind.maS[i], b1 = ind.maL[i];
-      if ([a0, b0, a1, b1].some(x => x == null)) continue;
+      if (a0 == null || b0 == null) continue;
       if (a0 <= b0 && a1 > b1) markers.push({ i, dir: 1, text: 'GC' });
       if (a0 >= b0 && a1 < b1) markers.push({ i, dir: -1, text: 'DC' });
     }
+    const f = ind.maF, s_ = ind.maS, l_ = ind.maL, k5 = Math.max(0, L - 3);
+    if (f[L] > s_[L] && s_[L] > l_[L] && f[L] > f[k5] && s_[L] > s_[k5] && l_[L] > l_[k5])
+      signs.push(S('trend', 'po', 'パーフェクトオーダー(上)', 1, '5本>25本>75本で全部上向き', '3本の平均線がきれいに上から順に並んで上向き。強い上昇の流れ'));
+    else if (f[L] < s_[L] && s_[L] < l_[L] && f[L] < f[k5] && s_[L] < s_[k5] && l_[L] < l_[k5])
+      signs.push(S('trend', 'po', 'パーフェクトオーダー(下)', -1, '5本<25本<75本で全部下向き', '3本の平均線がきれいに下から順に並んで下向き。強い下降の流れ'));
 
-    // 2) MACD
+    const ich = ichimoku(cs); ind.ich = ich;
+    const ctop = Math.max(ich.sa[L] ?? -Infinity, ich.sb[L] ?? -Infinity), cbot = Math.min(ich.sa[L] ?? Infinity, ich.sb[L] ?? Infinity);
+    if (isFinite(ctop) && isFinite(cbot)) {
+      const above = c[L] > ctop, below = c[L] < cbot;
+      if (above) signs.push(S('trend', 'cloud', '一目 雲の上', 1, '値段が雲より上', '一目均衡表の雲より上にいる間は上昇の流れとされる'));
+      if (below) signs.push(S('trend', 'cloud', '一目 雲の下', -1, '値段が雲より下', '一目均衡表の雲より下にいる間は下降の流れとされる'));
+      const tk = lastCross(ich.ten, ich.kij, P.crossRecent);
+      if (tk) signs.push(tk.dir > 0 ? S('trend', 'tk', '一目 転換線が基準線を上抜け', 1, ago(L - tk.i) + '発生', '一目均衡表の好転。上向きに変わった合図')
+                                    : S('trend', 'tk', '一目 転換線が基準線を下抜け', -1, ago(L - tk.i) + '発生', '一目均衡表の逆転。下向きに変わった合図'));
+      const chUp = c[L] > c[L - 26], chDn = c[L] < c[L - 26];
+      if (ich.ten[L] > ich.kij[L] && above && chUp) signs.push(S('trend', 'sanyaku', '三役好転', 1, '一目の3条件がそろった', '転換線>基準線、雲の上、遅行スパンが値段の上。一目均衡表で最も強い買いの形'));
+      if (ich.ten[L] < ich.kij[L] && below && chDn) signs.push(S('trend', 'sanyaku', '三役逆転', -1, '一目の3条件がそろった', '転換線<基準線、雲の下、遅行スパンが値段の下。一目均衡表で最も強い売りの形'));
+    }
+    const ps = psar(cs); ind.psar = ps.sar;
+    if (ps.dir[L] === 1) signs.push(S('trend', 'psar', 'パラボリック 上昇中', 1, ps.dir[L - 1] === -1 ? '最新の足で上向きに転換' : '点が値段の下', 'パラボリックSARの点が値段の下にある間は上昇の流れ'));
+    else if (ps.dir[L] === -1) signs.push(S('trend', 'psar', 'パラボリック 下降中', -1, ps.dir[L - 1] === 1 ? '最新の足で下向きに転換' : '点が値段の上', 'パラボリックSARの点が値段の上にある間は下降の流れ'));
+    const dmi = adx(cs);
+    if (dmi.adx[L] != null) {
+      const a_ = dmi.adx[L];
+      if (a_ >= 25) signs.push(dmi.pdi[L] > dmi.mdi[L]
+        ? S('trend', 'adx', '強い上昇トレンド(ADX)', 1, `ADX ${a_.toFixed(0)}`, 'ADXが25以上で流れが強く、+DIが上なので上向きの勢いが強い')
+        : S('trend', 'adx', '強い下降トレンド(ADX)', -1, `ADX ${a_.toFixed(0)}`, 'ADXが25以上で流れが強く、-DIが上なので下向きの勢いが強い'));
+      else if (a_ < 20) signs.push(S('trend', 'adx', 'レンジ相場(ADX)', 0, `ADX ${a_.toFixed(0)}`, 'ADXが20未満は方向感のない もみ合い。流れに乗る売買は苦手な場面'));
+    }
+    const piv = pivots(cs, P.pivot);
+    const Hs = piv.filter(x => x.type === 'H').slice(-2), Ls = piv.filter(x => x.type === 'L').slice(-2);
+    if (Hs.length === 2 && Ls.length === 2) {
+      if (Hs[1].p > Hs[0].p && Ls[1].p > Ls[0].p) signs.push(S('trend', 'dow', 'ダウ理論 上昇', 1, '高値も安値も切り上げ', '直近の山も谷も前より高い。上昇トレンドが続いている形'));
+      else if (Hs[1].p < Hs[0].p && Ls[1].p < Ls[0].p) signs.push(S('trend', 'dow', 'ダウ理論 下降', -1, '高値も安値も切り下げ', '直近の山も谷も前より低い。下降トレンドが続いている形'));
+    }
+
+    // ===== 勢い =====
     const mc = lastCross(ind.macd.line, ind.macd.sig, 3);
-    if (mc) signs.push(mc.dir > 0
-      ? { key: 'macd', name: 'MACD 買いクロス', dir: 1, score: 1, text: ago(L - mc.i) + '発生', help: '勢いを表す線がシグナル線を上に抜けた。上向きの勢いが出てきた' }
-      : { key: 'macd', name: 'MACD 売りクロス', dir: -1, score: -1, text: ago(L - mc.i) + '発生', help: '勢いを表す線がシグナル線を下に抜けた。下向きの勢いが出てきた' });
-
-    // 3) RSI
+    if (mc) signs.push(mc.dir > 0 ? S('mom', 'macd', 'MACD 買いクロス', 1, ago(L - mc.i) + '発生', 'MACDがシグナル線を上に抜けた。上向きの勢いが出てきた')
+                                  : S('mom', 'macd', 'MACD 売りクロス', -1, ago(L - mc.i) + '発生', 'MACDがシグナル線を下に抜けた。下向きの勢いが出てきた'));
     const r = ind.rsi[L];
-    if (r != null && r >= P.rsiHigh) signs.push({ key: 'rsi', name: 'RSI 買われすぎ', dir: -1, score: -1, text: `RSI ${r.toFixed(0)}`, help: '70以上は上がりすぎ。反落(下げ)に注意' });
-    else if (r != null && r <= P.rsiLow) signs.push({ key: 'rsi', name: 'RSI 売られすぎ', dir: 1, score: 1, text: `RSI ${r.toFixed(0)}`, help: '30以下は下がりすぎ。反発(上げ)に注意' });
-
-    // 4) ボリンジャーバンド
+    if (r >= 70) signs.push(S('mom', 'rsi', 'RSI 買われすぎ', -1, `RSI ${r.toFixed(0)}`, '70以上は上がりすぎ。反落(下げ)に注意'));
+    else if (r <= 30) signs.push(S('mom', 'rsi', 'RSI 売られすぎ', 1, `RSI ${r.toFixed(0)}`, '30以下は下がりすぎ。反発(上げ)に注意'));
+    const st = stoch(cs); ind.stoch = st;
+    const sc = lastCross(st.k, st.d, 2);
+    if (sc && sc.dir > 0 && st.d[sc.i] < 25) signs.push(S('mom', 'stoch', 'ストキャス 底から上向き', 1, `%K ${st.k[L].toFixed(0)}`, '下がりすぎの所(20付近)で%Kが%Dを上抜けた。反発の合図'));
+    if (sc && sc.dir < 0 && st.d[sc.i] > 75) signs.push(S('mom', 'stoch', 'ストキャス 天井から下向き', -1, `%K ${st.k[L].toFixed(0)}`, '上がりすぎの所(80付近)で%Kが%Dを下抜けた。反落の合図'));
+    const rc = rci(c, 9);
+    if (rc[L] <= -80 && rc[L] > rc[L - 1]) signs.push(S('mom', 'rci', 'RCI 底から反転', 1, `RCI ${rc[L].toFixed(0)}`, 'RCIが-80以下の底から上を向いた。売られすぎからの戻り'));
+    if (rc[L] >= 80 && rc[L] < rc[L - 1]) signs.push(S('mom', 'rci', 'RCI 天井から反転', -1, `RCI ${rc[L].toFixed(0)}`, 'RCIが+80以上の天井から下を向いた。買われすぎからの下げ'));
+    const cc = cci(cs, 20);
+    for (let i = L; i >= L - 2; i--) {
+      if (cc[i - 1] < -100 && cc[i] >= -100) { signs.push(S('mom', 'cci', 'CCI -100から復帰', 1, ago(L - i) + '発生', 'CCIが売られすぎの-100から戻ってきた。反発の合図')); break; }
+      if (cc[i - 1] > 100 && cc[i] <= 100) { signs.push(S('mom', 'cci', 'CCI +100から下落', -1, ago(L - i) + '発生', 'CCIが買われすぎの+100から落ちてきた。反落の合図')); break; }
+    }
+    const dev = c.map((x, i) => ind.maS[i] == null ? null : (x - ind.maS[i]) / ind.maS[i] * 100);
+    const dw = dev.slice(Math.max(0, L - 200), L).filter(x => x != null);
+    if (dw.length > 50) {
+      const mu = dw.reduce((a, b) => a + b) / dw.length, sd = Math.sqrt(dw.reduce((a, b) => a + (b - mu) ** 2, 0) / dw.length);
+      if (sd > 0 && dev[L] > mu + 2.5 * sd) signs.push(S('mom', 'kairi', '平均線から上に離れすぎ', -1, `乖離 ${dev[L].toFixed(2)}%`, '25本平均線から普段より大きく上に離れた。戻りやすい'));
+      if (sd > 0 && dev[L] < mu - 2.5 * sd) signs.push(S('mom', 'kairi', '平均線から下に離れすぎ', 1, `乖離 ${dev[L].toFixed(2)}%`, '25本平均線から普段より大きく下に離れた。戻りやすい'));
+    }
+    if (Hs.length === 2 && L - Hs[1].i <= 15 && Hs[1].p > Hs[0].p && ind.rsi[Hs[1].i] < ind.rsi[Hs[0].i] - 3)
+      signs.push(S('mom', 'div', '弱気ダイバージェンス', -1, '高値更新でもRSIは下がった', '値段は高値を更新したのに勢い(RSI)は前より弱い。上げの力が尽きかけている'));
+    if (Ls.length === 2 && L - Ls[1].i <= 15 && Ls[1].p < Ls[0].p && ind.rsi[Ls[1].i] > ind.rsi[Ls[0].i] + 3)
+      signs.push(S('mom', 'div', '強気ダイバージェンス', 1, '安値更新でもRSIは上がった', '値段は安値を更新したのに勢い(RSI)は前より強い。下げの力が尽きかけている'));
     const bu = ind.bb.up[L], bl = ind.bb.lo[L];
-    if (bu != null && c[L] > bu) signs.push({ key: 'bb', name: 'バンド上抜け(行き過ぎ)', dir: -1, score: -1, text: '上の線(+2σ)より上', help: '普段の値動きの範囲を上に飛び出した。戻りやすいが、強い上昇の始まりのこともある' });
-    else if (bl != null && c[L] < bl) signs.push({ key: 'bb', name: 'バンド下抜け(行き過ぎ)', dir: 1, score: 1, text: '下の線(-2σ)より下', help: '普段の値動きの範囲を下に飛び出した。戻りやすいが、強い下落の始まりのこともある' });
+    if (c[L] > bu) signs.push(S('mom', 'bb', 'バンド上抜け(行き過ぎ)', -1, '+2σより上', '普段の値動きの範囲を上に飛び出した。戻りやすいが、強い上昇の始まりのこともある'));
+    else if (c[L] < bl) signs.push(S('mom', 'bb', 'バンド下抜け(行き過ぎ)', 1, '-2σより下', '普段の値動きの範囲を下に飛び出した。戻りやすいが、強い下落の始まりのこともある'));
 
-    // 5) 三尊・逆三尊
-    const piv = pivots(cs, P.pivot), patterns = [];
-    for (const top of [true, false]) {
-      const hs = headShoulders(cs, piv, ind.atr, top); if (!hs) continue;
-      patterns.push(hs);
-      const nm = top ? '三尊' : '逆三尊';
-      if (hs.state === 'confirmed') {
-        signs.push({ key: top ? 'hs' : 'ihs', name: `${nm} 完成`, dir: top ? -1 : 1, score: top ? -3 : 3,
-          text: `${ago(L - hs.breakIndex)}ネックライン${top ? '割れ' : '超え'}`,
-          help: top ? '山が3つ(真ん中が一番高い)できて、谷を結んだ線(ネックライン)を下に割った。天井を付けた形とされる'
-                    : '谷が3つ(真ん中が一番低い)できて、山を結んだ線(ネックライン)を上に抜けた。底を付けた形とされる' });
-        markers.push({ i: hs.breakIndex, dir: top ? -1 : 1, text: nm });
+    // ===== 形 =====
+    for (const top of [true, false]) { const p = headShoulders(cs, piv, ind.atr, top); if (p) patterns.push(p); }
+    for (const k of [3, 2]) for (const top of [true, false]) {
+      const p = multiTop(cs, piv, ind.atr, top, k);
+      if (p && !patterns.some(x => x.state === 'confirmed' && x.dir === p.dir)) patterns.push(p);
+    }
+    const tri = triangle(cs, piv, ind.atr); if (tri) patterns.push(tri);
+    const HELP = {
+      hs: '山が3つ(真ん中が一番高い)できて、谷を結んだ線(ネックライン)を下に割った。天井の形',
+      ihs: '谷が3つ(真ん中が一番低い)できて、山を結んだ線(ネックライン)を上に抜けた。底の形',
+      dtop: '同じくらいの高さの山が2つできて、間の谷を下に割った。天井の形', dbot: '同じくらいの深さの谷が2つできて、間の山を上に抜けた。底の形',
+      ttop: '同じくらいの高さの山が3つできて、谷を下に割った。天井の形', tbot: '同じくらいの深さの谷が3つできて、山を上に抜けた。底の形',
+      tri: '値動きがだんだん狭くなった三角形から飛び出した。抜けた方向に動きやすい',
+    };
+    for (const p of patterns) {
+      if (p.state === 'confirmed') {
+        signs.push(S('pattern', p.key, p.key === 'tri' ? p.name : `${p.name} 完成`, p.key === 'hs' || p.key === 'ihs' ? 3 * p.dir : 2 * p.dir, `${ago(L - p.breakIndex)}${p.dir < 0 ? '割れた' : '抜けた'}`, HELP[p.key]));
+        markers.push({ i: p.breakIndex, dir: p.dir, text: p.name.replace('持ち合い', '') });
       } else {
-        signs.push({ key: top ? 'hs' : 'ihs', name: `${nm} できかけ`, dir: top ? -1 : 1, score: top ? -1 : 1,
-          text: `ネックライン ${hs.neck.p2.toFixed(3)} が分かれ目`,
-          help: top ? '三尊の形ができつつある。ネックラインを割ったら完成(まだ確定ではない)'
-                    : '逆三尊の形ができつつある。ネックラインを抜けたら完成(まだ確定ではない)' });
+        signs.push(S('pattern', p.key, `${p.name} できかけ`, p.dir, `ネックライン ${p.neckNow.toFixed(3)} が分かれ目`, (p.key === 'hs' ? '三尊' : '逆三尊') + 'の形ができつつある。ネックラインを抜けたら完成(まだ確定ではない)'));
       }
     }
 
-    const total = signs.reduce((s, x) => s + x.score, 0);
-    return { ind, signs, markers, patterns, total, judge: judgeOf(total), last: cs[L] };
+    // ===== 値動き =====
+    const N = 36; let rh = -Infinity, rl = Infinity; for (let i = L - N; i < L - 1; i++) { rh = Math.max(rh, cs[i].high); rl = Math.min(rl, cs[i].low); }
+    for (let i = L; i >= L - 1; i--) {
+      if (c[i] > rh && c[i - 1] <= rh) { const tight = rh - rl < 6 * unit; signs.push(S('price', 'range', tight ? 'もみ合い(箱)を上抜け' : '直近3時間の高値を上抜け', tight ? 2 : 1, ago(L - i) + '発生', '直近の値動きの上限を超えた。上に走りやすい')); break; }
+      if (c[i] < rl && c[i - 1] >= rl) { const tight = rh - rl < 6 * unit; signs.push(S('price', 'range', tight ? 'もみ合い(箱)を下抜け' : '直近3時間の安値を下抜け', tight ? -2 : -1, ago(L - i) + '発生', '直近の値動きの下限を割った。下に走りやすい')); break; }
+    }
+    const old = piv.filter(x => x.i < L - 3 && x.i > L - 300), tolH = 0.5 * unit; let lvl = null;
+    for (const a of old) {
+      const touches = old.filter(b => Math.abs(b.p - a.p) <= tolH).length;
+      if (touches >= 2) for (let i = L; i >= L - 2; i--) {
+        if (c[i - 1] <= a.p && c[i] > a.p + 0.1 * unit) { lvl = { dir: 1, p: a.p, i, t: touches }; break; }
+        if (c[i - 1] >= a.p && c[i] < a.p - 0.1 * unit) { lvl = { dir: -1, p: a.p, i, t: touches }; break; }
+      }
+      if (lvl) break;
+    }
+    if (lvl) signs.push(S('price', 'level', lvl.dir > 0 ? '水平線を上抜け' : '水平線を下抜け', lvl.dir, `${lvl.p.toFixed(3)}(${lvl.t}回止められた所)`, lvl.dir > 0 ? '何度も上値を止めていた価格を超えた。そこが今度は支えになりやすい' : '何度も下値を支えていた価格を割った。そこが今度は重しになりやすい'));
+    const day = t => Math.floor((t + 3 * 3600) / 86400);
+    const today = day(cs[L].time); let ph = -Infinity, pl = Infinity, pd = null;
+    for (let i = L; i >= 0; i--) { const d = day(cs[i].time); if (d === today) continue; if (pd == null) pd = d; if (d !== pd) break; ph = Math.max(ph, cs[i].high); pl = Math.min(pl, cs[i].low); }
+    if (pd != null) for (let i = L; i >= L - 2; i--) {
+      if (c[i] > ph && c[i - 1] <= ph) { signs.push(S('price', 'pday', '前日の高値を上抜け', 1, ph.toFixed(3), '前の日の一番高い値段を超えた。多くの人が意識する節目')); break; }
+      if (c[i] < pl && c[i - 1] >= pl) { signs.push(S('price', 'pday', '前日の安値を下抜け', -1, pl.toFixed(3), '前の日の一番安い値段を割った。多くの人が意識する節目')); break; }
+    }
+    const k0 = cs[L], k1 = cs[L - 1], k2 = cs[L - 2], body = k => Math.abs(k.close - k.open), bull = k => k.close > k.open;
+    if (!bull(k1) && bull(k0) && k0.open <= k1.close && k0.close >= k1.open && body(k0) > body(k1) && body(k0) > 0.3 * unit)
+      signs.push(S('price', 'candle', '陽の包み足', 1, '最新の足', '前の陰線をまるごと包む陽線。下げから上げへの切り替わり'));
+    if (bull(k1) && !bull(k0) && k0.open >= k1.close && k0.close <= k1.open && body(k0) > body(k1) && body(k0) > 0.3 * unit)
+      signs.push(S('price', 'candle', '陰の包み足', -1, '最新の足', '前の陽線をまるごと包む陰線。上げから下げへの切り替わり'));
+    const rng = k0.high - k0.low, lw = Math.min(k0.open, k0.close) - k0.low, uw = k0.high - Math.max(k0.open, k0.close);
+    if (rng > 0.6 * unit && lw >= 2 * body(k0) && lw >= 0.6 * rng && k0.low <= ll(cs, L - 1, 10))
+      signs.push(S('price', 'candle', '長い下ヒゲ', 1, '最新の足', '安値を付けたあと大きく押し戻された。下で買いが強い'));
+    if (rng > 0.6 * unit && uw >= 2 * body(k0) && uw >= 0.6 * rng && k0.high >= hh(cs, L - 1, 10))
+      signs.push(S('price', 'candle', '長い上ヒゲ', -1, '最新の足', '高値を付けたあと大きく押し戻された。上で売りが強い'));
+    if (!bull(k2) && body(k2) > 0.6 * unit && body(k1) < 0.3 * body(k2) && bull(k0) && k0.close > (k2.open + k2.close) / 2)
+      signs.push(S('price', 'candle', '明けの明星', 1, '直近3本', '大きな陰線→小さな足→大きな陽線。底打ちの形'));
+    if (bull(k2) && body(k2) > 0.6 * unit && body(k1) < 0.3 * body(k2) && !bull(k0) && k0.close < (k2.open + k2.close) / 2)
+      signs.push(S('price', 'candle', '宵の明星', -1, '直近3本', '大きな陽線→小さな足→大きな陰線。天井の形'));
+    if ([k2, k1, k0].every(k => bull(k) && body(k) > 0.4 * unit) && k0.close > k1.close && k1.close > k2.close)
+      signs.push(S('price', 'candle', '赤三兵', 1, '直近3本', 'しっかりした陽線が3本続けて上がった。上昇の始まり'));
+    if ([k2, k1, k0].every(k => !bull(k) && body(k) > 0.4 * unit) && k0.close < k1.close && k1.close < k2.close)
+      signs.push(S('price', 'candle', '黒三兵', -1, '直近3本', 'しっかりした陰線が3本続けて下がった。下落の始まり'));
+
+    return { ind, signs, markers, patterns, groups: groupScore(signs), last: cs[L] };
   }
 
-  // 大きな流れ(上の時間足)だけを見る
+  function emptyGroups() { const g = {}; for (const x of GROUPS) g[x.key] = 0; return g; }
+  function groupScore(signs) {
+    const g = emptyGroups();
+    for (const s of signs) g[s.group] += s.score;
+    for (const k in g) g[k] = Math.max(-P.groupCap[k], Math.min(P.groupCap[k], g[k]));
+    return g;
+  }
+
   function trendOf(cs) {
     const c = cs.map(k => k.close), L = c.length - 1;
     const s = sma(c, P.maShort), l = sma(c, P.maLong);
@@ -333,32 +575,118 @@ const FXA = (() => {
     return { dir: 0, text: 'もみ合い' };
   }
 
-  function judgeOf(t) { return t >= P.judgeLine ? 'buy' : t <= -P.judgeLine ? 'sell' : 'wait'; }
-
-  // 5分足の分析 + 15分足・1時間足の流れ でまとめる
+  // 5分足の分析 + 上の時間足 → 判定と信頼度
   function overall(a5, t15, t60) {
-    const total = a5.total + (t15?.dir || 0) + (t60?.dir || 0);
-    return { total, judge: judgeOf(total) };
+    const g = { ...a5.groups, higher: Math.max(-P.groupCap.higher, Math.min(P.groupCap.higher, (t15?.dir || 0) + (t60?.dir || 0))) };
+    let bull = 0, bear = 0, sum = 0;
+    for (const x of GROUPS) { const v = g[x.key], cap = P.groupCap[x.key]; if (v >= 1) bull++; if (v <= -1) bear++; sum += v / cap; }
+    const lean = sum > 0 ? 1 : sum < 0 ? -1 : 0;
+    const conf = Math.round(Math.max(0, lean * sum) / GROUPS.length * 100);
+    let judge = 'wait';
+    if (bull >= P.needGroups && bear <= 1 && lean > 0) judge = 'buy';
+    if (bear >= P.needGroups && bull <= 1 && lean < 0) judge = 'sell';
+    const total = Object.values(g).reduce((a, b) => a + b, 0);
+    return { groups: g, bull, bear, lean, conf, judge, total };
   }
 
-  // 作りかけの足を外す
   function closedOnly(cs, sec, nowSec) {
     return cs.length && cs[cs.length - 1].time + sec > nowSec ? cs.slice(0, -1) : cs;
   }
 
-  return { P, sma, ema, rsi, bollinger, macd, pivots, analyze, trendOf, overall, judgeOf, closedOnly };
+  // =========================================================
+  // 通知を決める(サーバーと検証で共通)
+  // =========================================================
+  const JP = { buy: '買い寄り', sell: '売り寄り', wait: '様子見' };
+  function decide(st, ctx) {
+    st = { judge: 'wait', notifiedJudge: null, notifiedAt: 0, seen: [], ...(st || {}) };
+    const notes = [], { ov, time } = ctx;
+    const recentSame = st.notifiedJudge === ov.judge && time - st.notifiedAt < 30 * 60;
+    if (ov.judge !== 'wait' && ov.judge !== st.judge && !recentSame) {
+      const d = ov.judge === 'buy' ? 1 : -1;
+      const top = ctx.a5.signs.filter(s => Math.sign(s.score) === d).sort((a, b) => Math.abs(b.score) - Math.abs(a.score)).map(s => s.name).slice(0, 3);
+      notes.push({ kind: ov.judge, dir: d, conf: ov.conf, title: `ドル円 ${JP[ov.judge]}`, body: top.join('・') });
+      st.notifiedJudge = ov.judge; st.notifiedAt = time;
+    }
+    const nowIds = [];
+    for (const [tf, a, cs] of [['5分足', ctx.a5, ctx.cs5], ['15分足', ctx.a15, ctx.cs15]]) {
+      if (!a || !cs) continue;
+      for (const p of a.patterns.filter(p => p.state === 'confirmed' && MAJOR.includes(p.key))) {
+        const id = `${tf}-${p.key}-${cs[p.anchor].time}`; nowIds.push(id);
+        if (!st.seen.includes(id)) notes.push({ kind: p.key, dir: p.dir, conf: ov.conf, title: `ドル円 ${tf}で${p.name}${p.key === 'tri' ? '' : '完成'}`, body: p.target ? `目安 ${p.target.toFixed(3)}` : '' });
+      }
+    }
+    st.seen = [...new Set([...nowIds, ...st.seen])].slice(0, 40);
+    st.judge = ov.judge;
+    return { st, notes };
+  }
+
+  // =========================================================
+  // 仮の売買(1万通貨・スプレッド込み)
+  //   scalp=ど短期(±10銭)  swing=短期(逆の通知でドテン)
+  //   probes=通知ごとの当たり外れ(±10銭のどちらに先に届いたか。持ち玉と関係なく全部)
+  // =========================================================
+  function newBook() { return { scalp: null, swing: null, probes: [], realized: 0, skipped: 0 }; }
+  const yen = (dir, entry, exitBid) => {
+    const pnl = dir > 0 ? exitBid - (entry + P.spread) : entry - (exitBid + P.spread);
+    return Math.round(pnl * P.lot);
+  };
+  function hitTPSL(pos, bar) {
+    const d = pos.dir, e = pos.entry, s = P.spread;
+    if (d > 0) { const tp = e + s + P.tp, sl = e + s - P.sl; if (bar.low <= sl) return { exit: sl, res: 'sl' }; if (bar.high >= tp) return { exit: tp, res: 'tp' }; }
+    else { const tp = e - P.tp - s, sl = e + P.sl - s; if (bar.high >= sl) return { exit: sl, res: 'sl' }; if (bar.low <= tp) return { exit: tp, res: 'tp' }; }
+    return null;
+  }
+  function onBar(book, bar) {
+    const closed = [], resolved = [];
+    if (book.scalp && bar.time > book.scalp.time) {
+      const h = hitTPSL(book.scalp, bar);
+      if (h) { const p = book.scalp; const pnl = yen(p.dir, p.entry, h.exit); book.realized += pnl;
+        closed.push({ strategy: 'scalp', dir: p.dir, kind: p.kind, conf: p.conf, entry_time: p.time + 300, entry: p.entry, exit_time: bar.time + 300, exit: h.exit, pnl, reason: h.res }); book.scalp = null; }
+    }
+    book.probes = book.probes.filter(pr => {
+      if (bar.time <= pr.time) return true;
+      const h = hitTPSL(pr, bar); if (!h) return true;
+      resolved.push({ ...pr, win: h.res === 'tp', exit_time: bar.time + 300 }); return false;
+    });
+    return { closed, resolved };
+  }
+  function equity(book, bid) {
+    let open = 0; for (const p of [book.scalp, book.swing]) if (p) open += yen(p.dir, p.entry, bid);
+    return P.capital + book.realized + open;
+  }
+  function usedMargin(book, bid) { return [book.scalp, book.swing].filter(Boolean).length * bid * P.lot / P.lev; }
+  // time = 判定した足が閉じた時刻、bid = その時の値段
+  function onNotes(book, notes, time, bid) {
+    const closed = [];
+    for (const n of notes) {
+      book.probes.push({ id: n.id, kind: n.kind, dir: n.dir, conf: n.conf, entry: bid, time: time - 300 });
+      const canOpen = () => equity(book, bid) - usedMargin(book, bid) >= bid * P.lot / P.lev;
+      if (!book.scalp) { if (canOpen()) book.scalp = { dir: n.dir, entry: bid, time: time - 300, kind: n.kind, conf: n.conf }; else book.skipped++; }
+      if (book.swing && book.swing.dir !== n.dir) {
+        const p = book.swing, pnl = yen(p.dir, p.entry, bid); book.realized += pnl;
+        closed.push({ strategy: 'swing', dir: p.dir, kind: p.kind, conf: p.conf, entry_time: p.time + 300, entry: p.entry, exit_time: time, exit: bid, pnl, reason: 'reverse' });
+        book.swing = null;
+      }
+      if (!book.swing) { if (canOpen()) book.swing = { dir: n.dir, entry: bid, time: time - 300, kind: n.kind, conf: n.conf }; else book.skipped++; }
+    }
+    return { closed };
+  }
+
+  return { P, GROUPS, MAJOR, JP, sma, ema, rsi, macd, pivots, analyze, trendOf, overall, closedOnly, decide, newBook, onBar, onNotes, equity };
 })();
 
 </script>
 <script>
-const CFG = { fn: "https://vpnzojktvxwjecttvtnn.supabase.co/functions/v1/fx", anon: "", vapid: "BAssVIJSVisMOXaKPftQdAe9RMuN6kEhonjAJK7C7AhwtUk_L4nKqFZc5zLmu1UNpEPYZEyRddvn518WVffBpks" };
+const CFG = { fn: "https://vpnzojktvxwjecttvtnn.supabase.co/functions/v1/fx", vapid: "BAssVIJSVisMOXaKPftQdAe9RMuN6kEhonjAJK7C7AhwtUk_L4nKqFZc5zLmu1UNpEPYZEyRddvn518WVffBpks" };
 const TF_SEC = { "5min": 300, "15min": 900, "1hour": 3600 };
 const JST = 9 * 3600;
 const store = { "5min": [], "15min": [], "1hour": [] };
-let tf = "5min", lastBid = null;
+let tf = "5min", lastBid = null, calib = {}, statSrc = "live";
 
 const $ = id => document.getElementById(id);
-const api = (q, opt = {}) => fetch(`${CFG.fn}?${q}`, { ...opt, headers: { "Authorization": `Bearer ${CFG.anon}`, "apikey": CFG.anon, "Content-Type": "application/json", ...(opt.headers || {}) } }).then(r => r.json());
+const api = (q, opt = {}) => fetch(`${CFG.fn}?${q}`, { ...opt, headers: { "Content-Type": "application/json", ...(opt.headers || {}) } }).then(r => r.json());
+const yen = v => (v >= 0 ? "+" : "-") + Math.abs(Math.round(v)).toLocaleString() + "円";
+const pct = (w, n) => n ? Math.round(w / n * 100) + "%" : "-";
 
 // ---------- チャート ----------
 const LC = LightweightCharts;
@@ -371,21 +699,19 @@ const chart = LC.createChart($("chart"), {
   crosshair: { mode: LC.CrosshairMode.Normal },
   localization: { locale: "ja-JP" },
 });
+const thin = { priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
 const S = {
   candle: chart.addSeries(LC.CandlestickSeries, { upColor: "#ef5350", downColor: "#26a69a", borderVisible: false, wickUpColor: "#ef5350", wickDownColor: "#26a69a", priceFormat: { type: "price", precision: 3, minMove: 0.001 } }),
-  maS: chart.addSeries(LC.LineSeries, { color: "#f0b429", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
-  maL: chart.addSeries(LC.LineSeries, { color: "#5b9cf6", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
-  bbU: chart.addSeries(LC.LineSeries, { color: "#6b7381", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
-  bbL: chart.addSeries(LC.LineSeries, { color: "#6b7381", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
-  hs: chart.addSeries(LC.LineSeries, { color: "#c792ea", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: true }),
-  neck: chart.addSeries(LC.LineSeries, { color: "#c792ea", lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
-  ihs: chart.addSeries(LC.LineSeries, { color: "#82aaff", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: true }),
-  ineck: chart.addSeries(LC.LineSeries, { color: "#82aaff", lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+  maS: chart.addSeries(LC.LineSeries, { color: "#f0b429", lineWidth: 2, ...thin }),
+  maL: chart.addSeries(LC.LineSeries, { color: "#5b9cf6", lineWidth: 2, ...thin }),
+  bbU: chart.addSeries(LC.LineSeries, { color: "#6b7381", lineWidth: 1, lineStyle: 2, ...thin }),
+  bbL: chart.addSeries(LC.LineSeries, { color: "#6b7381", lineWidth: 1, lineStyle: 2, ...thin }),
   rsi: chart.addSeries(LC.LineSeries, { color: "#c792ea", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, priceFormat: { type: "price", precision: 0, minMove: 1 } }, 1),
-  macdH: chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, 2),
-  macd: chart.addSeries(LC.LineSeries, { color: "#5b9cf6", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }, 2),
-  macdS: chart.addSeries(LC.LineSeries, { color: "#f0b429", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }, 2),
+  macdH: chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: { type: "price", precision: 3, minMove: 0.001 } }, 2),
+  macd: chart.addSeries(LC.LineSeries, { color: "#5b9cf6", lineWidth: 1.5, ...thin, priceFormat: { type: "price", precision: 3, minMove: 0.001 } }, 2),
+  macdS: chart.addSeries(LC.LineSeries, { color: "#f0b429", lineWidth: 1.5, ...thin }, 2),
 };
+const pool = Array.from({ length: 8 }, (_, k) => chart.addSeries(LC.LineSeries, { color: "#c792ea", lineWidth: k % 2 ? 1 : 2, lineStyle: k % 2 ? 1 : 0, ...thin, pointMarkersVisible: k % 2 === 0 }));
 S.rsi.createPriceLine({ price: 70, color: "#ef5350", lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
 S.rsi.createPriceLine({ price: 30, color: "#26a69a", lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
 const markers = LC.createSeriesMarkers(S.candle, []);
@@ -396,8 +722,7 @@ const line = (cs, v) => cs.map((k, i) => v[i] == null ? { time: t(k) } : { time:
 
 function draw(fit) {
   const cs = store[tf]; if (!cs.length) return;
-  const now = Date.now() / 1000;
-  const closed = FXA.closedOnly(cs, TF_SEC[tf], now);
+  const closed = FXA.closedOnly(cs, TF_SEC[tf], Date.now() / 1000).slice(-400);
   const a = FXA.analyze(closed);
   S.candle.setData(cs.map(k => ({ time: t(k), open: k.open, high: k.high, low: k.low, close: k.close })));
   S.maS.setData(line(closed, a.ind.maS)); S.maL.setData(line(closed, a.ind.maL));
@@ -405,13 +730,13 @@ function draw(fit) {
   S.rsi.setData(line(closed, a.ind.rsi));
   S.macd.setData(line(closed, a.ind.macd.line)); S.macdS.setData(line(closed, a.ind.macd.sig));
   S.macdH.setData(closed.map((k, i) => a.ind.macd.hist[i] == null ? { time: t(k) } : { time: t(k), value: a.ind.macd.hist[i], color: a.ind.macd.hist[i] >= 0 ? "rgba(239,83,80,.6)" : "rgba(38,166,154,.6)" }));
-  // 三尊・逆三尊の形
-  for (const [key, nk, top] of [["hs", "neck", true], ["ihs", "ineck", false]]) {
-    const p = a.patterns.find(x => x.top === top);
-    if (!p) { S[key].setData([]); S[nk].setData([]); continue; }
-    const q = p.points;
-    S[key].setData([q.ls, q.t1, q.hd, q.t2, q.rs].map(x => ({ time: t(closed[x.i]), value: x.p })));
-    S[nk].setData([{ time: t(closed[p.neck.i1]), value: p.neck.p1 }, { time: t(closed[p.neck.i2]), value: p.neck.p2 }]);
+  // 形のライン(山・谷を結ぶ線と、ネックライン・三角の線)
+  pool.forEach(s => s.setData([]));
+  let pi = 0;
+  for (const p of a.patterns) {
+    const col = p.dir < 0 ? "#c792ea" : "#82aaff";
+    if (p.points.length && pi < pool.length) { pool[pi].applyOptions({ color: col }); pool[pi++].setData(uniqT(p.points.map(x => ({ time: t(closed[x.i]), value: x.p })))); }
+    for (const ln of p.lines) if (pi < pool.length) { pool[pi].applyOptions({ color: col }); pool[pi++].setData(uniqT(ln.map(x => ({ time: t(closed[x.i]), value: x.p })))); }
   }
   markers.setMarkers(a.markers.map(m => ({
     time: t(closed[m.i]), position: m.dir > 0 ? "belowBar" : "aboveBar",
@@ -420,35 +745,55 @@ function draw(fit) {
   if (fit) chart.timeScale().setVisibleLogicalRange({ from: cs.length - 90, to: cs.length + 3 });
   renderSigns(a);
 }
+function uniqT(arr) { return arr.sort((a, b) => a.time - b.time).filter((x, i, s) => i === 0 || x.time !== s[i - 1].time); }
 
 function renderSigns(a) {
   const name = { "5min": "5分足", "15min": "15分足", "1hour": "1時間足" }[tf];
-  $("signsTitle").textContent = `いま出ているサイン(${name})`;
+  $("signsTitle").textContent = `いま出ているサイン(${name}・${a.signs.length}個)`;
   if (!a.signs.length) { $("signs").innerHTML = `<div class="empty">データが足りません</div>`; return; }
-  const list = [...a.signs].sort((x, y) => Math.abs(y.score) - Math.abs(x.score));
-  $("signs").innerHTML = list.map(s => `
-    <div class="sign">
-      <div class="arrow ${s.score > 0 ? "buy" : "sell"}">${s.score > 0 ? "買" : "売"}${Math.abs(s.score) > 1 ? Math.abs(s.score) : ""}</div>
-      <div><div><span class="sname">${s.name}</span><span class="stext">${s.text}</span></div>
-      <div class="shelp">${s.help}</div></div>
-    </div>`).join("") + `<div class="note">この足だけの合計:${a.total > 0 ? "+" : ""}${a.total}(数字はサインの強さ)</div>`;
+  let h = "";
+  for (const g of FXA.GROUPS) {
+    if (g.key === "higher") continue;
+    const list = a.signs.filter(s => s.group === g.key).sort((x, y) => Math.abs(y.score) - Math.abs(x.score));
+    const v = a.groups[g.key];
+    h += `<h3>${g.name}<span>${v > 0 ? "買い +" + v : v < 0 ? "売り " + v : "どちらでもない"}</span></h3>`;
+    if (!list.length) { h += `<div class="empty">出ているサインなし</div>`; continue; }
+    h += list.map(s => `
+      <div class="sign">
+        <div class="arrow ${s.score > 0 ? "buy" : s.score < 0 ? "sell" : "neu"}">${s.score > 0 ? "買" : s.score < 0 ? "売" : "−"}${Math.abs(s.score) > 1 ? Math.abs(s.score) : ""}</div>
+        <div><div><span class="sname">${s.name}</span><span class="stext">${s.text}</span></div>
+        <div class="shelp">${s.help}</div></div>
+      </div>`).join("");
+  }
+  $("signs").innerHTML = h;
+}
+
+function calibFor(ov) {
+  const c = calib[`conf:${Math.min(90, Math.floor(ov.conf / 10) * 10)}`];
+  if (!c || c.n < 10) return "過去の的中率 データ少なめ";
+  return `過去の的中率 <b>${pct(c.wins, c.n)}</b>(似た信頼度 ${c.n}回)`;
 }
 
 // 総合判定は いつも5分足+15分・1時間の流れ で出す
 function renderJudge() {
   if (!store["5min"].length) return;
   const now = Date.now() / 1000;
-  const a5 = FXA.analyze(FXA.closedOnly(store["5min"], 300, now));
+  const a5 = FXA.analyze(FXA.closedOnly(store["5min"], 300, now).slice(-400));
   const t15 = FXA.trendOf(FXA.closedOnly(store["15min"], 900, now));
   const t60 = FXA.trendOf(FXA.closedOnly(store["1hour"], 3600, now));
   const ov = FXA.overall(a5, t15, t60);
-  const jp = { buy: "買い寄り", sell: "売り寄り", wait: "様子見" }[ov.judge];
-  $("jbadge").className = "jbadge " + ov.judge; $("jbadge").textContent = jp;
-  $("jtotal").textContent = (ov.total > 0 ? "+" : "") + ov.total;
-  $("jmeter").style.left = Math.max(2, Math.min(98, 50 + ov.total * 7)) + "%";
-  for (const [id, lbl, tr] of [["t15", "15分足", t15], ["t60", "1時間足", t60]]) {
-    $(id).textContent = `${lbl}:${tr.text}`; $(id).className = "chip " + (tr.dir > 0 ? "buy" : tr.dir < 0 ? "sell" : "");
-  }
+  const lean = ov.lean > 0 ? "買い" : ov.lean < 0 ? "売り" : "";
+  $("jbadge").className = "jbadge " + ov.judge;
+  $("jbadge").innerHTML = `${FXA.JP[ov.judge]}<small>信頼度 ${ov.conf}%</small>`;
+  $("jconf2").textContent = `${ov.conf}%${ov.judge === "wait" && lean ? `(${lean}寄りの傾き)` : ""}`;
+  $("jbar").style.width = ov.conf + "%";
+  $("jbar").style.background = ov.lean > 0 ? "var(--buy)" : ov.lean < 0 ? "var(--sell)" : "var(--wait)";
+  $("jcalib").innerHTML = calibFor(ov);
+  $("jtrend").textContent = `15分足:${t15.text} / 1時間足:${t60.text} / 買い${ov.bull}・売り${ov.bear}グループ`;
+  $("grps").innerHTML = FXA.GROUPS.map(g => {
+    const v = ov.groups[g.key];
+    return `<div class="grp ${v > 0 ? "buy" : v < 0 ? "sell" : ""}">${g.name}<b>${v > 0 ? "▲" + v : v < 0 ? "▼" + -v : "−"}</b></div>`;
+  }).join("");
 }
 
 async function load(which) {
@@ -458,6 +803,62 @@ async function load(which) {
     if (j.candles?.length) store[iv] = j.candles;
   }));
 }
+
+// ---------- 統計 ----------
+let eqChart = null, eqSeries = null;
+function ensureEqChart() {
+  if (eqChart) return;
+  eqChart = LC.createChart($("eqchart"), { autoSize: true, layout: { background: { color: "#1d222b" }, textColor: "#8b93a1", fontSize: 10 },
+    grid: { vertLines: { visible: false }, horzLines: { color: "#262c36" } }, rightPriceScale: { borderVisible: false }, timeScale: { borderVisible: false, timeVisible: false },
+    handleScroll: false, handleScale: false });
+  eqSeries = eqChart.addSeries(LC.AreaSeries, { lineColor: "#f0b429", topColor: "rgba(240,180,41,.25)", bottomColor: "rgba(240,180,41,0)", lineWidth: 2, priceFormat: { type: "price", precision: 0, minMove: 1 } });
+}
+function stratRows(sm) {
+  const r = (lbl, x) => `<tr><td>${lbl}</td><td>${x.n}回</td><td>${x.rate == null ? "-" : Math.round(x.rate * 100) + "%"}</td><td class="${x.pnl >= 0 ? "up" : "dn"}">${yen(x.pnl)}</td><td>${yen(-x.maxdd).replace("+", "")}</td></tr>`;
+  return `<table><tr><th></th><th>回数</th><th>勝率</th><th>損益</th><th>最大の落ち込み</th></tr>${r("ど短期", sm.strat.scalp)}${r("短期", sm.strat.swing)}</table>`;
+}
+function calibRows(sm) {
+  const rows = sm.byConf.filter(b => b.n >= 1).map(b => `<tr><td>${b.from}〜${b.to}%</td><td>${b.n}回</td><td>${pct(b.wins, b.n)}</td></tr>`).join("");
+  return rows ? `<h3>信頼度ごとの的中率<span>買い寄り・売り寄りの通知</span></h3><table><tr><th>信頼度</th><th>回数</th><th>的中率</th></tr>${rows}</table>` : "";
+}
+const KIND = { buy: "買い寄り", sell: "売り寄り", hs: "三尊", ihs: "逆三尊", dtop: "ダブルトップ", dbot: "ダブルボトム", ttop: "トリプルトップ", tbot: "トリプルボトム", tri: "三角持ち合い" };
+function kindRows(sm) {
+  const rows = Object.entries(sm.byKind).sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `<tr><td>${KIND[k] || k}</td><td>${v.n}回</td><td>${pct(v.wins, v.n)}</td></tr>`).join("");
+  return rows ? `<h3>通知の種類ごとの勝率<span>±10銭の先に届いた方</span></h3><table><tr><th>通知</th><th>回数</th><th>勝率</th></tr>${rows}</table>` : "";
+}
+async function loadStats() {
+  ensureEqChart();
+  $("stats").innerHTML = `<div class="empty">読み込み中…</div>`;
+  try {
+    if (statSrc === "bt") {
+      const j = await api("action=stats&source=bt"); const bt = j.bt;
+      if (!bt) { $("stats").innerHTML = `<div class="empty">検証はまだです</div>`; eqSeries.setData([]); return; }
+      const sm = bt.summary, m = bt.meta || {}, end = sm.capital + sm.total;
+      $("stats").innerHTML = `
+        <div class="note">期間 ${m.fromText || ""} 〜 ${m.toText || ""}(通知 ${sm.notes}回)</div>
+        <div class="kpi"><div><small>20万円が</small><span class="big ${sm.total >= 0 ? "up" : "dn"}">${Math.round(end).toLocaleString()}円</span></div>
+        <div><small>合計の損益</small><span class="big ${sm.total >= 0 ? "up" : "dn"}">${yen(sm.total)}</span></div></div>
+        ${stratRows(sm)}${calibRows(sm)}${kindRows(sm)}`;
+      eqSeries.setData((bt.eq || []).map(p => ({ time: p.t + JST, value: p.e })));
+    } else {
+      const j = await api("action=stats&source=live"); const sm = j.summary;
+      const end = j.open?.equity ?? sm.capital + sm.total;
+      const pos = p => p ? `${p.dir > 0 ? "買い" : "売り"} ${(+p.entry).toFixed(3)}(${KIND[p.kind] || p.kind}・信頼度${p.conf}%)` : "なし";
+      $("stats").innerHTML = `
+        <div class="note">記録開始 ${j.since ? new Date(j.since).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "まだ通知なし"}(通知 ${sm.notes}回)</div>
+        <div class="kpi"><div><small>20万円が(持ち玉の含み込み)</small><span class="big ${end >= sm.capital ? "up" : "dn"}">${Math.round(end).toLocaleString()}円</span></div>
+        <div><small>確定した損益</small><span class="big ${sm.total >= 0 ? "up" : "dn"}">${yen(sm.total)}</span></div></div>
+        <div class="pos">ど短期の持ち玉:${pos(j.open?.scalp)}</div><div class="pos">短期の持ち玉:${pos(j.open?.swing)}</div>
+        ${stratRows(sm)}${calibRows(sm)}${kindRows(sm)}`;
+      eqSeries.setData(uniqT((j.eq || []).map(p => ({ time: Math.round(p.t) + JST, value: p.e }))));
+    }
+    eqChart.timeScale().fitContent();
+  } catch (e) { $("stats").innerHTML = `<div class="empty">読み込みエラー</div>`; }
+}
+$("statSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  statSrc = b.dataset.s; [...$("statSeg").children].forEach(x => x.classList.toggle("on", x === b)); loadStats();
+});
 
 // ---------- リアルタイム(GMOコインの配信) ----------
 let ws, wsTimer;
@@ -477,15 +878,13 @@ function connect() {
   ws.onclose = () => { $("live").className = "dot"; $("status").textContent = "再接続中…"; clearTimeout(wsTimer); wsTimer = setTimeout(connect, 3000); };
   ws.onerror = () => ws.close();
 }
-
 let lastDraw = 0;
 function tick(p, ts) {
   let newBar = false;
   for (const iv of Object.keys(store)) {
     const cs = store[iv]; if (!cs.length) continue;
-    const sec = TF_SEC[iv], startAligned = Math.floor(ts / sec) * sec; // その足の始まり
-    const last = cs[cs.length - 1];
-    if (startAligned > last.time) { cs.push({ time: startAligned, open: p, high: p, low: p, close: p }); if (iv === tf || iv === "5min") newBar = true; }
+    const sec = TF_SEC[iv], start = Math.floor(ts / sec) * sec, last = cs[cs.length - 1];
+    if (start > last.time) { cs.push({ time: start, open: p, high: p, low: p, close: p }); if (iv === tf || iv === "5min") newBar = true; }
     else { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; }
   }
   const cs = store[tf], k = cs[cs.length - 1];
@@ -493,7 +892,6 @@ function tick(p, ts) {
   else if (Date.now() - lastDraw > 250) { S.candle.update({ time: t(k), open: k.open, high: k.high, low: k.low, close: k.close }); lastDraw = Date.now(); }
 }
 
-// ---------- タブ ----------
 $("tabs").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   tf = b.dataset.tf; [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
@@ -509,6 +907,8 @@ async function pushState() {
     $("pushNote").innerHTML += "<br><b>iPhoneは共有ボタン→「ホーム画面に追加」で開き直してください。</b>"; return null;
   }
   const reg = await swReg(); const sub = await reg.pushManager.getSubscription();
+  // 開くたびに通知先をサーバーに登録し直す(サーバー側で消えていても戻るように)
+  if (sub) api("action=subscribe", { method: "POST", body: JSON.stringify({ sub }) }).catch(() => {});
   $("pushBtn").textContent = sub ? "通知はオンです(押すとオフ)" : "通知をオンにする";
   $("pushBtn").className = sub ? "btn ghost" : "btn";
   $("testBtn").style.display = sub ? "block" : "none";
@@ -539,17 +939,17 @@ async function loadHist() {
   const j = await api("action=notices").catch(() => null);
   const n = j?.notices || [];
   $("hist").innerHTML = n.length ? `<h2 style="margin-top:12px">これまでの通知</h2>` + n.slice(0, 15).map(x =>
-    `<div class="hist"><time>${new Date(x.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</time><b>${x.title}</b><br><span style="color:#8b93a1">${x.body}</span></div>`).join("") : "";
+    `<div class="hist"><time>${new Date(x.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}${x.win == null ? "" : x.win ? " ・ 当たり" : " ・ 外れ"}</time><b>${x.title}${x.conf != null ? " 信頼度" + x.conf + "%" : ""}</b><br><span style="color:#8b93a1">${(+x.price).toFixed(3)}${x.body ? " / " + x.body : ""}</span></div>`).join("") : "";
 }
 
 // ---------- 起動 ----------
 (async () => {
   try { await load(); } catch (e) { $("status").textContent = "データ取得エラー"; }
-  draw(true); renderJudge(); connect(); pushState(); loadHist();
-  // 5分ごとにサーバーの正しい足で合わせ直す
+  try { calib = (await api("action=calib")).calib || {}; } catch (e) {}
+  draw(true); renderJudge(); connect(); pushState(); loadHist(); loadStats();
   setInterval(async () => { await load(); draw(false); renderJudge(); loadHist(); }, 5 * 60e3);
   document.addEventListener("visibilitychange", async () => {
-    if (document.visibilityState === "visible") { await load(); draw(false); renderJudge(); loadHist(); if (!ws || ws.readyState > 1) connect(); }
+    if (document.visibilityState === "visible") { await load(); draw(false); renderJudge(); loadHist(); loadStats(); if (!ws || ws.readyState > 1) connect(); }
   });
 })();
 </script>
