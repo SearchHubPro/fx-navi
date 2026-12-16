@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ドル円ナビ</title>
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ドル円ナビ">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+  :root{--bg:#0e1116;--card:#171b22;--line:#262c36;--text:#e6e9ef;--sub:#8b93a1;--buy:#ef5350;--sell:#26a69a;--wait:#9aa3b2;--accent:#f0b429}
+  /* 色: 買い・上げ=赤、売り・下げ=青緑 で統一 */
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  header{position:sticky;top:0;z-index:5;background:rgba(14,17,22,.95);backdrop-filter:blur(8px);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+  .ttl{font-weight:700;font-size:16px}
+  .ttl small{display:block;font-weight:400;color:var(--sub);font-size:11px;margin-top:2px}
+  .px{text-align:right}
+  .px b{font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+  .px small{display:block;color:var(--sub);font-size:11px}
+  .up{color:var(--buy)} .dn{color:var(--sell)}
+  main{padding:10px 10px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .judge{display:flex;align-items:center;gap:12px}
+  .jbadge{min-width:108px;text-align:center;border-radius:12px;padding:10px 8px;font-weight:800;font-size:22px}
+  .jbadge.buy{background:rgba(239,83,80,.15);color:var(--buy);border:1px solid rgba(239,83,80,.5)}
+  .jbadge.sell{background:rgba(38,166,154,.15);color:var(--sell);border:1px solid rgba(38,166,154,.5)}
+  .jbadge.wait{background:#20252e;color:var(--wait);border:1px solid var(--line)}
+  .jinfo{flex:1;font-size:13px;color:var(--sub);line-height:1.6}
+  .jinfo b{color:var(--text)}
+  .meter{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--sell),#3a414d 45%,#3a414d 55%,var(--buy));position:relative;margin-top:6px}
+  .meter i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;transform:translateX(-2px);transition:left .4s}
+  .chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:3px 8px;border-radius:999px;background:#20252e;color:var(--sub)}
+  .chip.buy{color:var(--buy)} .chip.sell{color:var(--sell)}
+  .tabs{display:flex;gap:6px;margin-bottom:8px}
+  .tabs button{flex:1;background:#20252e;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:9px 0;font-size:14px;font-weight:600}
+  .tabs button.on{background:var(--accent);color:#111;border-color:var(--accent)}
+  #chart{height:62vh;min-height:420px;border-radius:12px;overflow:hidden}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin:6px 2px 0}
+  .legend span::before{content:"";display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle;background:var(--c)}
+  h2{font-size:14px;margin:2px 2px 8px;color:var(--sub);font-weight:600}
+  .sign{display:flex;gap:10px;padding:10px 2px;border-top:1px solid var(--line)}
+  .sign:first-of-type{border-top:none}
+  .arrow{width:34px;height:34px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+  .arrow.buy{background:rgba(239,83,80,.15);color:var(--buy)} .arrow.sell{background:rgba(38,166,154,.15);color:var(--sell)}
+  .sname{font-weight:700} .stext{font-size:12px;color:var(--accent);margin-left:6px;font-weight:500}
+  .shelp{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.55}
+  .empty{color:var(--sub);font-size:13px;padding:6px 2px}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:700;background:var(--accent);color:#111;margin-top:6px}
+  .btn.ghost{background:#20252e;color:var(--text);border:1px solid var(--line)}
+  .note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:8px}
+  .hist{font-size:13px;border-top:1px solid var(--line);padding:8px 2px}
+  .hist time{color:var(--sub);font-size:11px;display:block}
+  .disc{font-size:11px;color:#6b7381;text-align:center;line-height:1.6;padding:6px 12px 0}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#555;margin-right:4px;vertical-align:middle}
+  .dot.live{background:#3ddc84;box-shadow:0 0 6px #3ddc84}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">ドル円ナビ<small><span class="dot" id="live"></span><span id="status">接続中…</span></small></div>
+  <div class="px"><b id="price">---.---</b><small id="pxsub">BID(売値)</small></div>
+</header>
+<main>
+  <section class="card">
+    <div class="judge">
+      <div class="jbadge wait" id="jbadge">様子見</div>
+      <div class="jinfo">
+        <div>総合点 <b id="jtotal">0</b>(5分足のサイン+大きな流れ)</div>
+        <div class="meter"><i id="jmeter" style="left:50%"></i></div>
+        <div class="chips"><span class="chip" id="t15">15分足:-</span><span class="chip" id="t60">1時間足:-</span></div>
+      </div>
+    </div>
+    <div class="note" style="margin-top:8px">+4以上で「買い寄り」、-4以下で「売り寄り」。決めるのは自分です。</div>
+  </section>
+
+  <div class="tabs" id="tabs">
+    <button data-tf="5min" class="on">5分足</button>
+    <button data-tf="15min">15分足</button>
+    <button data-tf="1hour">1時間足</button>
+  </div>
+  <div id="chart"></div>
+  <div class="legend">
+    <span style="--c:#f0b429">平均線25本</span><span style="--c:#5b9cf6">平均線75本</span><span style="--c:#6b7381">ボリンジャー±2σ</span><span style="--c:#c792ea">三尊ライン</span>
+  </div>
+
+  <section class="card" style="margin-top:10px">
+    <h2 id="signsTitle">いま出ているサイン(5分足)</h2>
+    <div id="signs"><div class="empty">読み込み中…</div></div>
+  </section>
+
+  <section class="card">
+    <h2>通知</h2>
+    <button class="btn" id="pushBtn">通知をオンにする</button>
+    <button class="btn ghost" id="testBtn" style="display:none">テスト通知を送る</button>
+    <div class="note" id="pushNote">「買い寄り」「売り寄り」に変わった時と、三尊・逆三尊が完成した時に通知します。5分ごとにサーバーで判定するので、アプリを閉じていても届きます。<br>iPhoneは「ホーム画面に追加」したアプリから通知をオンにしてください。</div>
+    <div id="hist"></div>
+  </section>
+
+  <div class="disc">価格はGMOコインの配信(BID)です。外貨exの画面とは数銭ずれることがあります。<br>このアプリは分析の目安を出すだけで、売買をすすめるものではありません。</div>
+</main>
+
+<script>
+// =========================================================
+// ドル円ナビ 分析ロジック(画面とサーバーで同じものを使う)
+//   candles: [{time(秒), open, high, low, close}] 古い順
+//   すべて「確定した足」だけで判定する(作りかけの足は呼ぶ側で外す)
+// =========================================================
+const FXA = (() => {
+  const P = {
+    maShort: 25, maLong: 75,        // ゴールデンクロス/デッドクロスの移動平均
+    rsi: 14, rsiHigh: 70, rsiLow: 30,
+    bb: 20, bbK: 2,
+    macdFast: 12, macdSlow: 26, macdSig: 9,
+    pivot: 5,                        // 三尊の山・谷を見つける幅(前後5本)
+    crossRecent: 6,                  // 何本以内のクロスを「出たばかり」とするか
+    patternRecent: 12,               // ネックライン割れから何本以内を有効とするか
+    judgeLine: 4,                    // 合計がこれ以上で買い寄り/以下で売り寄り
+  };
+
+  // ---------- 指標の計算 ----------
+  function sma(v, n) {
+    const out = new Array(v.length).fill(null); let s = 0;
+    for (let i = 0; i < v.length; i++) {
+      s += v[i]; if (i >= n) s -= v[i - n];
+      if (i >= n - 1) out[i] = s / n;
+    }
+    return out;
+  }
+  function ema(v, n) {
+    const out = new Array(v.length).fill(null); const k = 2 / (n + 1);
+    const start = v.findIndex(x => x != null); if (start < 0) return out;
+    let prev = null;
+    for (let i = start; i < v.length; i++) {
+      if (i - start < n - 1) continue;
+      if (prev == null) { let t = 0; for (let j = i - n + 1; j <= i; j++) t += v[j]; prev = t / n; }
+      else prev = v[i] * k + prev * (1 - k);
+      out[i] = prev;
+    }
+    return out;
+  }
+  function rsi(c, n) {
+    const out = new Array(c.length).fill(null); let g = 0, l = 0;
+    for (let i = 1; i < c.length; i++) {
+      const d = c[i] - c[i - 1]; const up = Math.max(d, 0), dn = Math.max(-d, 0);
+      if (i <= n) { g += up; l += dn; if (i === n) { g /= n; l /= n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+      else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+    }
+    return out;
+  }
+  function bollinger(c, n, k) {
+    const mid = sma(c, n), up = [], lo = [];
+    for (let i = 0; i < c.length; i++) {
+      if (mid[i] == null) { up.push(null); lo.push(null); continue; }
+      let s = 0; for (let j = i - n + 1; j <= i; j++) s += (c[j] - mid[i]) ** 2;
+      const sd = Math.sqrt(s / n); up.push(mid[i] + k * sd); lo.push(mid[i] - k * sd);
+    }
+    return { mid, up, lo };
+  }
+  function macd(c, f, s, g) {
+    const ef = ema(c, f), es = ema(c, s);
+    const line = c.map((_, i) => ef[i] != null && es[i] != null ? ef[i] - es[i] : null);
+    const sig = ema(line, g);
+    const hist = line.map((x, i) => x != null && sig[i] != null ? x - sig[i] : null);
+    return { line, sig, hist };
+  }
+  function atr(cs, n) {
+    const tr = cs.map((k, i) => i === 0 ? k.high - k.low :
+      Math.max(k.high - k.low, Math.abs(k.high - cs[i - 1].close), Math.abs(k.low - cs[i - 1].close)));
+    return sma(tr, n);
+  }
+
+  // a が b を下から上に抜いた足の位置(lookback本以内で一番新しいもの)
+  function lastCross(a, b, lookback) {
+    const n = a.length;
+    for (let i = n - 1; i >= Math.max(1, n - lookback); i--) {
+      if ([a[i], b[i], a[i - 1], b[i - 1]].some(x => x == null)) continue;
+      if (a[i - 1] <= b[i - 1] && a[i] > b[i]) return { i, dir: 1 };
+      if (a[i - 1] >= b[i - 1] && a[i] < b[i]) return { i, dir: -1 };
+    }
+    return null;
+  }
+
+  // ---------- 三尊・逆三尊 ----------
+  function pivots(cs, w) {
+    const out = [];
+    for (let i = w; i < cs.length - w; i++) {
+      let hi = true, lo = true;
+      for (let j = i - w; j <= i + w; j++) {
+        if (j === i) continue;
+        if (cs[j].high > cs[i].high) hi = false;
+        if (cs[j].low < cs[i].low) lo = false;
+      }
+      if (hi) out.push({ i, type: 'H', p: cs[i].high });
+      if (lo) out.push({ i, type: 'L', p: cs[i].low });
+    }
+    // 山と谷が交互になるように、同じ種類が続いたら強いほうだけ残す
+    const alt = [];
+    for (const pv of out) {
+      const last = alt[alt.length - 1];
+      if (last && last.type === pv.type) {
+        if ((pv.type === 'H' && pv.p >= last.p) || (pv.type === 'L' && pv.p <= last.p)) alt[alt.length - 1] = pv;
+      } else alt.push(pv);
+    }
+    return alt;
+  }
+
+  // top=true で三尊(天井)、false で逆三尊(底)
+  function headShoulders(cs, piv, a, top) {
+    const n = cs.length; const want = top ? ['H', 'L', 'H', 'L', 'H'] : ['L', 'H', 'L', 'H', 'L'];
+    let best = null;
+    for (let s = piv.length - 5; s >= 0 && s >= piv.length - 9; s--) {
+      const q = piv.slice(s, s + 5);
+      if (q.some((x, k) => x.type !== want[k])) continue;
+      const [ls, t1, hd, t2, rs] = q;
+      const unit = a[hd.i] || Math.abs(hd.p - t1.p) / 3;
+      const sgn = top ? 1 : -1;
+      // 頭が両肩より目立って高い(逆三尊は低い)
+      if (sgn * (hd.p - ls.p) < 0.5 * unit || sgn * (hd.p - rs.p) < 0.5 * unit) continue;
+      // 両肩の高さがだいたい揃っている
+      const neckAvg = (t1.p + t2.p) / 2; const headH = Math.abs(hd.p - neckAvg);
+      if (Math.abs(ls.p - rs.p) > 0.5 * headH) continue;
+      // 肩はネックラインより上(逆三尊は下)
+      const neckAt = i => t1.p + (t2.p - t1.p) * (i - t1.i) / (t2.i - t1.i);
+      if (sgn * (ls.p - neckAt(ls.i)) <= 0 || sgn * (rs.p - neckAt(rs.i)) <= 0) continue;
+      // 左右の幅が極端に違わない
+      const wl = hd.i - ls.i, wr = rs.i - hd.i; if (wl > 3 * wr || wr > 3 * wl) continue;
+      // 右肩のあとにネックラインを終値で割ったか
+      let brk = null;
+      for (let i = rs.i + 1; i < n; i++) {
+        if (sgn * (cs[i].close - neckAt(i)) < 0) { brk = i; break; }
+        // 頭を超えたら形が崩れた
+        if (sgn * ((top ? cs[i].high : cs[i].low) - hd.p) > 0) break;
+      }
+      const res = {
+        top, points: { ls, t1, hd, t2, rs }, breakIndex: brk,
+        neck: { i1: t1.i, p1: t1.p, i2: n - 1, p2: neckAt(n - 1) },
+        target: brk != null ? neckAt(brk) - sgn * headH : null,
+      };
+      if (brk != null && n - 1 - brk <= P.patternRecent) return { ...res, state: 'confirmed' };
+      if (brk == null && n - 1 - rs.i <= P.patternRecent * 2) best = best || { ...res, state: 'forming' };
+    }
+    return best;
+  }
+
+  // ---------- まとめて分析 ----------
+  function analyze(cs) {
+    const c = cs.map(k => k.close), n = cs.length, L = n - 1;
+    const ind = {
+      maS: sma(c, P.maShort), maL: sma(c, P.maLong),
+      rsi: rsi(c, P.rsi), bb: bollinger(c, P.bb, P.bbK),
+      macd: macd(c, P.macdFast, P.macdSlow, P.macdSig), atr: atr(cs, 14),
+    };
+    const signs = [];      // {key, name, dir(+1買い/-1売り/0), score, text, help}
+    const markers = [];    // チャートに付ける印 {i, dir, text}
+    if (n < P.maLong + 5) return { ind, signs, markers, total: 0, judge: 'wait', patterns: [], last: cs[L] };
+
+    // 1) ゴールデンクロス / デッドクロス
+    const gc = lastCross(ind.maS, ind.maL, P.crossRecent);
+    if (gc) {
+      signs.push(gc.dir > 0
+        ? { key: 'gc', name: 'ゴールデンクロス', dir: 1, score: 2, text: `${L - gc.i}本前に発生`, help: '短い期間の平均線が長い期間の平均線を下から上に抜けた。上がり始めの合図とされる' }
+        : { key: 'dc', name: 'デッドクロス', dir: -1, score: -2, text: `${L - gc.i}本前に発生`, help: '短い期間の平均線が長い期間の平均線を上から下に抜けた。下がり始めの合図とされる' });
+    } else {
+      const up = ind.maS[L] > ind.maL[L];
+      signs.push({ key: 'trend', name: up ? '平均線は上向きの並び' : '平均線は下向きの並び', dir: up ? 1 : -1, score: up ? 1 : -1,
+        text: up ? '短期線が長期線の上' : '短期線が長期線の下', help: '短い平均線が長い平均線より上なら上昇の流れ、下なら下降の流れ' });
+    }
+    // チャート用に、見えている範囲のクロスを全部印にする
+    for (let i = 1; i < n; i++) {
+      const a0 = ind.maS[i - 1], b0 = ind.maL[i - 1], a1 = ind.maS[i], b1 = ind.maL[i];
+      if ([a0, b0, a1, b1].some(x => x == null)) continue;
+      if (a0 <= b0 && a1 > b1) markers.push({ i, dir: 1, text: 'GC' });
+      if (a0 >= b0 && a1 < b1) markers.push({ i, dir: -1, text: 'DC' });
+    }
+
+    // 2) MACD
+    const mc = lastCross(ind.macd.line, ind.macd.sig, 3);
+    if (mc) signs.push(mc.dir > 0
+      ? { key: 'macd', name: 'MACD 買いクロス', dir: 1, score: 1, text: `${L - mc.i}本前`, help: '勢いを表す線がシグナル線を上に抜けた。上向きの勢いが出てきた' }
+      : { key: 'macd', name: 'MACD 売りクロス', dir: -1, score: -1, text: `${L - mc.i}本前`, help: '勢いを表す線がシグナル線を下に抜けた。下向きの勢いが出てきた' });
+
+    // 3) RSI
+    const r = ind.rsi[L];
+    if (r != null && r >= P.rsiHigh) signs.push({ key: 'rsi', name: 'RSI 買われすぎ', dir: -1, score: -1, text: `RSI ${r.toFixed(0)}`, help: '70以上は上がりすぎ。反落(下げ)に注意' });
+    else if (r != null && r <= P.rsiLow) signs.push({ key: 'rsi', name: 'RSI 売られすぎ', dir: 1, score: 1, text: `RSI ${r.toFixed(0)}`, help: '30以下は下がりすぎ。反発(上げ)に注意' });
+
+    // 4) ボリンジャーバンド
+    const bu = ind.bb.up[L], bl = ind.bb.lo[L];
+    if (bu != null && c[L] > bu) signs.push({ key: 'bb', name: 'バンド上抜け(行き過ぎ)', dir: -1, score: -1, text: '上の線(+2σ)より上', help: '普段の値動きの範囲を上に飛び出した。戻りやすいが、強い上昇の始まりのこともある' });
+    else if (bl != null && c[L] < bl) signs.push({ key: 'bb', name: 'バンド下抜け(行き過ぎ)', dir: 1, score: 1, text: '下の線(-2σ)より下', help: '普段の値動きの範囲を下に飛び出した。戻りやすいが、強い下落の始まりのこともある' });
+
+    // 5) 三尊・逆三尊
+    const piv = pivots(cs, P.pivot), patterns = [];
+    for (const top of [true, false]) {
+      const hs = headShoulders(cs, piv, ind.atr, top); if (!hs) continue;
+      patterns.push(hs);
+      const nm = top ? '三尊' : '逆三尊';
+      if (hs.state === 'confirmed') {
+        signs.push({ key: top ? 'hs' : 'ihs', name: `${nm} 完成`, dir: top ? -1 : 1, score: top ? -3 : 3,
+          text: `${L - hs.breakIndex}本前にネックライン${top ? '割れ' : '超え'}`,
+          help: top ? '山が3つ(真ん中が一番高い)できて、谷を結んだ線(ネックライン)を下に割った。天井を付けた形とされる'
+                    : '谷が3つ(真ん中が一番低い)できて、山を結んだ線(ネックライン)を上に抜けた。底を付けた形とされる' });
+        markers.push({ i: hs.breakIndex, dir: top ? -1 : 1, text: nm });
+      } else {
+        signs.push({ key: top ? 'hs' : 'ihs', name: `${nm} できかけ`, dir: top ? -1 : 1, score: top ? -1 : 1,
+          text: `ネックライン ${hs.neck.p2.toFixed(3)} が分かれ目`,
+          help: top ? '三尊の形ができつつある。ネックラインを割ったら完成(まだ確定ではない)'
+                    : '逆三尊の形ができつつある。ネックラインを抜けたら完成(まだ確定ではない)' });
+      }
+    }
+
+    const total = signs.reduce((s, x) => s + x.score, 0);
+    return { ind, signs, markers, patterns, total, judge: judgeOf(total), last: cs[L] };
+  }
+
+  // 大きな流れ(上の時間足)だけを見る
+  function trendOf(cs) {
+    const c = cs.map(k => k.close), L = c.length - 1;
+    const s = sma(c, P.maShort), l = sma(c, P.maLong);
+    if (s[L] == null || l[L] == null) return { dir: 0, text: 'データ不足' };
+    const slope = s[L] - s[Math.max(0, L - 5)];
+    if (s[L] > l[L] && slope > 0) return { dir: 1, text: '上昇' };
+    if (s[L] < l[L] && slope < 0) return { dir: -1, text: '下降' };
+    return { dir: 0, text: 'もみ合い' };
+  }
+
+  function judgeOf(t) { return t >= P.judgeLine ? 'buy' : t <= -P.judgeLine ? 'sell' : 'wait'; }
+
+  // 5分足の分析 + 15分足・1時間足の流れ でまとめる
+  function overall(a5, t15, t60) {
+    const total = a5.total + (t15?.dir || 0) + (t60?.dir || 0);
+    return { total, judge: judgeOf(total) };
+  }
+
+  // 作りかけの足を外す
+  function closedOnly(cs, sec, nowSec) {
+    return cs.length && cs[cs.length - 1].time + sec > nowSec ? cs.slice(0, -1) : cs;
+  }
+
+  return { P, sma, ema, rsi, bollinger, macd, pivots, analyze, trendOf, overall, judgeOf, closedOnly };
+})();
+
+</script>
+<script>
+const CFG = { fn: "https://vpnzojktvxwjecttvtnn.supabase.co/functions/v1/fx", anon: "", vapid: "BAssVIJSVisMOXaKPftQdAe9RMuN6kEhonjAJK7C7AhwtUk_L4nKqFZc5zLmu1UNpEPYZEyRddvn518WVffBpks" };
+const TF_SEC = { "5min": 300, "15min": 900, "1hour": 3600 };
+const JST = 9 * 3600;
+const store = { "5min": [], "15min": [], "1hour": [] };
+let tf = "5min", lastBid = null;
+
+const $ = id => document.getElementById(id);
+const api = (q, opt = {}) => fetch(`${CFG.fn}?${q}`, { ...opt, headers: { "Authorization": `Bearer ${CFG.anon}`, "apikey": CFG.anon, "Content-Type": "application/json", ...(opt.headers || {}) } }).then(r => r.json());
+
+// ---------- チャート ----------
+const LC = LightweightCharts;
+const chart = LC.createChart($("chart"), {
+  autoSize: true,
+  layout: { background: { color: "#171b22" }, textColor: "#8b93a1", fontSize: 11, panes: { separatorColor: "#262c36" } },
+  grid: { vertLines: { color: "#1f242c" }, horzLines: { color: "#1f242c" } },
+  rightPriceScale: { borderColor: "#262c36" },
+  timeScale: { borderColor: "#262c36", timeVisible: true, secondsVisible: false, rightOffset: 4 },
+  crosshair: { mode: LC.CrosshairMode.Normal },
+  localization: { locale: "ja-JP", priceFormatter: p => p.toFixed(3) },
+});
+const S = {
+  candle: chart.addSeries(LC.CandlestickSeries, { upColor: "#ef5350", downColor: "#26a69a", borderVisible: false, wickUpColor: "#ef5350", wickDownColor: "#26a69a", priceFormat: { type: "price", precision: 3, minMove: 0.001 } }),
+  maS: chart.addSeries(LC.LineSeries, { color: "#f0b429", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+  maL: chart.addSeries(LC.LineSeries, { color: "#5b9cf6", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+  bbU: chart.addSeries(LC.LineSeries, { color: "#6b7381", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+  bbL: chart.addSeries(LC.LineSeries, { color: "#6b7381", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+  hs: chart.addSeries(LC.LineSeries, { color: "#c792ea", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: true }),
+  neck: chart.addSeries(LC.LineSeries, { color: "#c792ea", lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+  ihs: chart.addSeries(LC.LineSeries, { color: "#82aaff", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: true }),
+  ineck: chart.addSeries(LC.LineSeries, { color: "#82aaff", lineWidth: 1, lineStyle: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+  rsi: chart.addSeries(LC.LineSeries, { color: "#c792ea", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, priceFormat: { type: "price", precision: 0, minMove: 1 } }, 1),
+  macdH: chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, 2),
+  macd: chart.addSeries(LC.LineSeries, { color: "#5b9cf6", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }, 2),
+  macdS: chart.addSeries(LC.LineSeries, { color: "#f0b429", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }, 2),
+};
+S.rsi.createPriceLine({ price: 70, color: "#ef5350", lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+S.rsi.createPriceLine({ price: 30, color: "#26a69a", lineWidth: 1, lineStyle: 2, axisLabelVisible: false });
+const markers = LC.createSeriesMarkers(S.candle, []);
+chart.panes()[0].setStretchFactor(5); chart.panes()[1].setStretchFactor(1.3); chart.panes()[2].setStretchFactor(1.3);
+
+const t = k => k.time + JST;
+const line = (cs, v) => cs.map((k, i) => v[i] == null ? { time: t(k) } : { time: t(k), value: v[i] });
+
+function draw(fit) {
+  const cs = store[tf]; if (!cs.length) return;
+  const now = Date.now() / 1000;
+  const closed = FXA.closedOnly(cs, TF_SEC[tf], now);
+  const a = FXA.analyze(closed);
+  S.candle.setData(cs.map(k => ({ time: t(k), open: k.open, high: k.high, low: k.low, close: k.close })));
+  S.maS.setData(line(closed, a.ind.maS)); S.maL.setData(line(closed, a.ind.maL));
+  S.bbU.setData(line(closed, a.ind.bb.up)); S.bbL.setData(line(closed, a.ind.bb.lo));
+  S.rsi.setData(line(closed, a.ind.rsi));
+  S.macd.setData(line(closed, a.ind.macd.line)); S.macdS.setData(line(closed, a.ind.macd.sig));
+  S.macdH.setData(closed.map((k, i) => a.ind.macd.hist[i] == null ? { time: t(k) } : { time: t(k), value: a.ind.macd.hist[i], color: a.ind.macd.hist[i] >= 0 ? "rgba(239,83,80,.6)" : "rgba(38,166,154,.6)" }));
+  // 三尊・逆三尊の形
+  for (const [key, nk, top] of [["hs", "neck", true], ["ihs", "ineck", false]]) {
+    const p = a.patterns.find(x => x.top === top);
+    if (!p) { S[key].setData([]); S[nk].setData([]); continue; }
+    const q = p.points;
+    S[key].setData([q.ls, q.t1, q.hd, q.t2, q.rs].map(x => ({ time: t(closed[x.i]), value: x.p })));
+    S[nk].setData([{ time: t(closed[p.neck.i1]), value: p.neck.p1 }, { time: t(closed[p.neck.i2]), value: p.neck.p2 }]);
+  }
+  markers.setMarkers(a.markers.map(m => ({
+    time: t(closed[m.i]), position: m.dir > 0 ? "belowBar" : "aboveBar",
+    color: m.dir > 0 ? "#ef5350" : "#26a69a", shape: m.dir > 0 ? "arrowUp" : "arrowDown", text: m.text,
+  })).sort((x, y) => x.time - y.time));
+  if (fit) chart.timeScale().setVisibleLogicalRange({ from: cs.length - 90, to: cs.length + 3 });
+  renderSigns(a);
+}
+
+function renderSigns(a) {
+  const name = { "5min": "5分足", "15min": "15分足", "1hour": "1時間足" }[tf];
+  $("signsTitle").textContent = `いま出ているサイン(${name})`;
+  if (!a.signs.length) { $("signs").innerHTML = `<div class="empty">データが足りません</div>`; return; }
+  const list = [...a.signs].sort((x, y) => Math.abs(y.score) - Math.abs(x.score));
+  $("signs").innerHTML = list.map(s => `
+    <div class="sign">
+      <div class="arrow ${s.score > 0 ? "buy" : "sell"}">${s.score > 0 ? "買" : "売"}${Math.abs(s.score) > 1 ? Math.abs(s.score) : ""}</div>
+      <div><div><span class="sname">${s.name}</span><span class="stext">${s.text}</span></div>
+      <div class="shelp">${s.help}</div></div>
+    </div>`).join("") + `<div class="note">この足だけの合計:${a.total > 0 ? "+" : ""}${a.total}(数字はサインの強さ)</div>`;
+}
+
+// 総合判定は いつも5分足+15分・1時間の流れ で出す
+function renderJudge() {
+  if (!store["5min"].length) return;
+  const now = Date.now() / 1000;
+  const a5 = FXA.analyze(FXA.closedOnly(store["5min"], 300, now));
+  const t15 = FXA.trendOf(FXA.closedOnly(store["15min"], 900, now));
+  const t60 = FXA.trendOf(FXA.closedOnly(store["1hour"], 3600, now));
+  const ov = FXA.overall(a5, t15, t60);
+  const jp = { buy: "買い寄り", sell: "売り寄り", wait: "様子見" }[ov.judge];
+  $("jbadge").className = "jbadge " + ov.judge; $("jbadge").textContent = jp;
+  $("jtotal").textContent = (ov.total > 0 ? "+" : "") + ov.total;
+  $("jmeter").style.left = Math.max(2, Math.min(98, 50 + ov.total * 7)) + "%";
+  for (const [id, lbl, tr] of [["t15", "15分足", t15], ["t60", "1時間足", t60]]) {
+    $(id).textContent = `${lbl}:${tr.text}`; $(id).className = "chip " + (tr.dir > 0 ? "buy" : tr.dir < 0 ? "sell" : "");
+  }
+}
+
+async function load(which) {
+  const list = which ? [which] : Object.keys(store);
+  await Promise.all(list.map(async iv => {
+    const j = await api(`action=candles&interval=${iv}`);
+    if (j.candles?.length) store[iv] = j.candles;
+  }));
+}
+
+// ---------- リアルタイム(GMOコインの配信) ----------
+let ws, wsTimer;
+function connect() {
+  ws = new WebSocket("wss://forex-api.coin.z.com/ws/public/v1");
+  ws.onopen = () => { ws.send(JSON.stringify({ command: "subscribe", channel: "ticker", symbol: "USD_JPY" })); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data); if (m.symbol !== "USD_JPY") return;
+    const bid = +m.bid;
+    $("price").textContent = bid.toFixed(3);
+    if (lastBid != null && bid !== lastBid) $("price").className = bid > lastBid ? "up" : "dn";
+    lastBid = bid;
+    const open = m.status === "OPEN";
+    $("live").className = "dot" + (open ? " live" : ""); $("status").textContent = open ? "リアルタイム" : "市場休み";
+    tick(bid, Date.parse(m.timestamp) / 1000);
+  };
+  ws.onclose = () => { $("live").className = "dot"; $("status").textContent = "再接続中…"; clearTimeout(wsTimer); wsTimer = setTimeout(connect, 3000); };
+  ws.onerror = () => ws.close();
+}
+
+let lastDraw = 0;
+function tick(p, ts) {
+  let newBar = false;
+  for (const iv of Object.keys(store)) {
+    const cs = store[iv]; if (!cs.length) continue;
+    const sec = TF_SEC[iv], startAligned = Math.floor(ts / sec) * sec; // その足の始まり
+    const last = cs[cs.length - 1];
+    if (startAligned > last.time) { cs.push({ time: startAligned, open: p, high: p, low: p, close: p }); if (iv === tf || iv === "5min") newBar = true; }
+    else { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; }
+  }
+  const cs = store[tf], k = cs[cs.length - 1];
+  if (newBar) { draw(false); renderJudge(); }
+  else if (Date.now() - lastDraw > 250) { S.candle.update({ time: t(k), open: k.open, high: k.high, low: k.low, close: k.close }); lastDraw = Date.now(); }
+}
+
+// ---------- タブ ----------
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  tf = b.dataset.tf; [...$("tabs").children].forEach(x => x.classList.toggle("on", x === b));
+  draw(true);
+});
+
+// ---------- 通知 ----------
+const b64 = s => { const p = "=".repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+async function swReg() { return navigator.serviceWorker.register("./sw.js"); }
+async function pushState() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    $("pushBtn").disabled = true; $("pushBtn").textContent = "この画面では通知が使えません";
+    $("pushNote").innerHTML += "<br><b>iPhoneは共有ボタン→「ホーム画面に追加」で開き直してください。</b>"; return null;
+  }
+  const reg = await swReg(); const sub = await reg.pushManager.getSubscription();
+  $("pushBtn").textContent = sub ? "通知はオンです(押すとオフ)" : "通知をオンにする";
+  $("pushBtn").className = sub ? "btn ghost" : "btn";
+  $("testBtn").style.display = sub ? "block" : "none";
+  return sub;
+}
+$("pushBtn").onclick = async () => {
+  try {
+    const reg = await swReg(); let sub = await reg.pushManager.getSubscription();
+    if (sub) { await api("action=unsubscribe", { method: "POST", body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); }
+    else {
+      const perm = await Notification.requestPermission(); if (perm !== "granted") { alertBox("通知が許可されませんでした。設定から許可してください"); return; }
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(CFG.vapid) });
+      await api("action=subscribe", { method: "POST", body: JSON.stringify({ sub }) });
+    }
+  } catch (e) { alertBox("通知の設定でエラー: " + e.message); }
+  pushState();
+};
+$("testBtn").onclick = async () => {
+  const reg = await swReg(); const sub = await reg.pushManager.getSubscription(); if (!sub) return;
+  $("testBtn").textContent = "送信中…";
+  await api("action=testpush", { method: "POST", body: JSON.stringify({ sub }) });
+  $("testBtn").textContent = "テスト通知を送りました";
+  setTimeout(() => $("testBtn").textContent = "テスト通知を送る", 3000);
+};
+function alertBox(msg) { $("pushNote").innerHTML = `<b style="color:#f0b429">${msg}</b>`; }
+
+async function loadHist() {
+  const j = await api("action=notices").catch(() => null);
+  const n = j?.notices || [];
+  $("hist").innerHTML = n.length ? `<h2 style="margin-top:12px">これまでの通知</h2>` + n.slice(0, 15).map(x =>
+    `<div class="hist"><time>${new Date(x.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</time><b>${x.title}</b><br><span style="color:#8b93a1">${x.body}</span></div>`).join("") : "";
+}
+
+// ---------- 起動 ----------
+(async () => {
+  try { await load(); } catch (e) { $("status").textContent = "データ取得エラー"; }
+  draw(true); renderJudge(); connect(); pushState(); loadHist();
+  // 5分ごとにサーバーの正しい足で合わせ直す
+  setInterval(async () => { await load(); draw(false); renderJudge(); loadHist(); }, 5 * 60e3);
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState === "visible") { await load(); draw(false); renderJudge(); loadHist(); if (!ws || ws.readyState > 1) connect(); }
+  });
+})();
+</script>
+</body>
+</html>
