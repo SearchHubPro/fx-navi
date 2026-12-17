@@ -687,14 +687,16 @@ async function scan() {
 
   const { data: row } = await sb.from("fx_state").select("*").eq("id", 1).maybeSingle();
   const book = row?.book ?? FXA.newBook();
+  const bookH = row?.book_h1 ?? FXA.newBook();
   let lastBar = row?.last_bar ?? last.time;
 
   // ① 前回から確定した足で、持ち玉の決済と通知の当たり外れを確かめる
   const closedTrades: any[] = [];
+  const closedH: any[] = [];
   for (const bar of cs5.filter((k: any) => k.time > lastBar)) {
-    const r = FXA.onBar(book, bar);
-    closedTrades.push(...r.closed);
-    for (const p of r.resolved) if (p.id) await sb.from("fx_notices").update({ win: p.win, exit_time: new Date(p.exit_time * 1000).toISOString() }).eq("id", p.id);
+    const r = FXA.onBar(book, bar), r2 = FXA.onBar(bookH, bar);
+    closedTrades.push(...r.closed); closedH.push(...r2.closed);
+    for (const p of [...r.resolved, ...r2.resolved]) if (p.id) await sb.from("fx_notices").update({ win: p.win, exit_time: new Date(p.exit_time * 1000).toISOString() }).eq("id", p.id);
   }
   lastBar = last.time;
 
@@ -714,40 +716,60 @@ async function scan() {
   }
   const o = FXA.onNotes(book, d.notes, T, price);
   closedTrades.push(...o.closed);
-  if (closedTrades.length) await sb.from("fx_trades").insert(closedTrades.map((t: any) => ({
-    source: "live", strategy: t.strategy, dir: t.dir, kind: t.kind, conf: t.conf, entry: t.entry, exit: t.exit, pnl: t.pnl, reason: t.reason,
+
+  // ④ 1時間足: 足が確定したときだけ判定する(通知はこちらだけ)
+  const lastH = cs60[cs60.length - 1];
+  let engH = row?.eng_h1 ?? null, judgeH = row?.judge_h1 ?? "wait", confH = row?.conf_h1 ?? 0, h1Bar = row?.h1_last_bar ?? 0;
+  let notesH: any[] = [], t4: any = null, t1d: any = null;
+  if (lastH && lastH.time > h1Bar) {
+    const [c4, c1d] = await Promise.all([candles("4hour"), candles("1day")]);
+    t4 = FXA.trendOf(FXA.closedOnly(c4, 14400, now)); t1d = FXA.trendOf(FXA.closedOnly(c1d, 86400, now));
+    const wH = cs60.slice(-400), aH = FXA.analyze(wH), ovH = FXA.overall(aH, t4, t1d);
+    const dH = FXA.decide(engH, { time: lastH.time + 3600, a5: aH, a15: null, cs5: wH, cs15: null, ov: ovH });
+    engH = dH.st; notesH = dH.notes; judgeH = ovH.judge; confH = ovH.conf; h1Bar = lastH.time;
+    for (const n of notesH) {
+      const { data: ins } = await sb.from("fx_notices").insert({ kind: n.kind, dir: n.dir, conf: n.conf, title: n.title + "(1時間足)", body: n.body, price: lastH.close, source: "live_h1" }).select("id").single();
+      n.id = ins?.id;
+    }
+    closedH.push(...FXA.onNotes(bookH, notesH, lastH.time + 3600, lastH.close).closed);
+  }
+  const ins = (src: string, list: any[]) => list.length ? sb.from("fx_trades").insert(list.map((t: any) => ({
+    source: src, strategy: t.strategy, dir: t.dir, kind: t.kind, conf: t.conf, entry: t.entry, exit: t.exit, pnl: t.pnl, reason: t.reason,
     entry_time: new Date(t.entry_time * 1000).toISOString(), exit_time: new Date(t.exit_time * 1000).toISOString(),
-  })));
+  }))) : null;
+  await ins("live", closedTrades); await ins("live_h1", closedH);
 
-  await sb.from("fx_state").upsert({ id: 1, judge: ov.judge, total: ov.total, conf: ov.conf, price, eng: d.st, book, last_bar: lastBar, updated_at: new Date().toISOString() });
+  await sb.from("fx_state").upsert({ id: 1, judge: ov.judge, total: ov.total, conf: ov.conf, price, eng: d.st, book, last_bar: lastBar,
+    book_h1: bookH, eng_h1: engH, judge_h1: judgeH, conf_h1: confH, h1_last_bar: h1Bar, updated_at: new Date().toISOString() });
 
-  // ④ スマホへ
+  // ⑤ スマホへ(1時間足の通知だけ)
   let sent = 0;
-  if (d.notes.length) {
+  if (notesH.length) {
     const { data: subs } = await sb.from("fx_push_subs").select("endpoint, sub");
-    for (const s of subs ?? []) for (const n of d.notes) {
+    for (const s of subs ?? []) for (const n of notesH) {
       try {
         await webpush.sendNotification(s.sub, JSON.stringify({ kind: n.kind, url: APP_URL,
-          title: `${n.title} 信頼度${n.conf}%`, body: `${n.calib} / ${price.toFixed(3)}${n.body ? " / " + n.body : ""} / 15分:${t15.text} 1時間:${t60.text}` }), { TTL: 600, urgency: "high" });
+          title: `${n.title}(1時間足) 信頼度${n.conf}%`, body: `${lastH.close.toFixed(3)}${n.body ? " / " + n.body : ""} / 4時間足:${t4?.text ?? "-"} 日足:${t1d?.text ?? "-"}` }), { TTL: 1800, urgency: "high" });
         sent++;
       } catch (e: any) {
         if (e?.statusCode === 404 || e?.statusCode === 410) await sb.from("fx_push_subs").delete().eq("endpoint", s.endpoint);
       }
     }
   }
-  return { judge: ov.judge, conf: ov.conf, notes: d.notes.length, trades: closedTrades.length, sent };
+  return { judge: ov.judge, conf: ov.conf, notes5: d.notes.length, judgeH, confH, notesH: notesH.length, trades: closedTrades.length + closedH.length, sent };
 }
 
-async function liveStats() {
-  const { data: trades } = await sb.from("fx_trades").select("*").eq("source", "live").order("exit_time");
-  const { data: notes } = await sb.from("fx_notices").select("kind, conf, win").eq("source", "live");
+async function liveStats(src: string) {
+  const { data: trades } = await sb.from("fx_trades").select("*").eq("source", src).order("exit_time");
+  const { data: notes } = await sb.from("fx_notices").select("kind, conf, win").eq("source", src);
   const tr = (trades ?? []).map((t: any) => ({ ...t, exit_time: Date.parse(t.exit_time) / 1000 }));
   const sum = FXBT.summarize(tr, notes ?? []);
   let e = FXA.P.capital; const eq = [{ t: tr[0]?.exit_time ?? Math.floor(Date.now() / 1000), e }];
   for (const t of tr) { e += t.pnl; eq.push({ t: t.exit_time, e }); }
-  const { data: row } = await sb.from("fx_state").select("book, price, updated_at").eq("id", 1).maybeSingle();
-  const open = row?.book ? { scalp: row.book.scalp, swing: row.book.swing, equity: FXA.equity(row.book, +row.price), price: +row.price } : null;
-  const since = (await sb.from("fx_notices").select("at").eq("source", "live").order("id").limit(1)).data?.[0]?.at ?? null;
+  const { data: row } = await sb.from("fx_state").select("book, book_h1, price, updated_at").eq("id", 1).maybeSingle();
+  const bk = src === "live_h1" ? row?.book_h1 : row?.book;
+  const open = bk ? { scalp: bk.scalp, swing: bk.swing, equity: FXA.equity(bk, +row.price), price: +row.price } : null;
+  const since = (await sb.from("fx_notices").select("at").eq("source", src).order("id").limit(1)).data?.[0]?.at ?? null;
   return { summary: sum, eq, open, since, recent: tr.slice(-20).reverse() };
 }
 
@@ -773,10 +795,14 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
     if (action === "notices") {
-      const { data } = await sb.from("fx_notices").select("*").eq("source", "live").order("id", { ascending: false }).limit(30);
+      const { data } = await sb.from("fx_notices").select("*").eq("source", u.searchParams.get("source") === "live" ? "live" : "live_h1").order("id", { ascending: false }).limit(30);
       return json({ notices: data ?? [] });
     }
     if (action === "calib") return json({ calib: await calibMap() });
+    if (action === "state") {
+      const { data } = await sb.from("fx_state").select("judge_h1, conf_h1, h1_last_bar, updated_at").eq("id", 1).maybeSingle();
+      return json({ state: data ?? null });
+    }
     if (action === "klines") {
       const iv = u.searchParams.get("interval") ?? "5min", date = u.searchParams.get("date") ?? "";
       if (!SEC[iv] || !/^\d{4}(\d{4})?$/.test(date)) return json({ error: "param" }, 400);
@@ -788,7 +814,7 @@ Deno.serve(async (req) => {
         const { data } = await sb.from("fx_bt").select("*").order("id", { ascending: false }).limit(1).maybeSingle();
         return json({ bt: data ?? null });
       }
-      return json(await liveStats());
+      return json(await liveStats(u.searchParams.get("source") === "live" ? "live" : "live_h1"));
     }
     if (action === "scan") {
       if (!authed) return json({ error: "forbidden" }, 403);
