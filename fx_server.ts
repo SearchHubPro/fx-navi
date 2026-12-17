@@ -487,7 +487,7 @@ const FXA = (() => {
       st.notifiedJudge = ov.judge; st.notifiedAt = time;
     }
     const nowIds = [];
-    for (const [tf, a, cs] of [['5分足', ctx.a5, ctx.cs5], ['15分足', ctx.a15, ctx.cs15]]) {
+    for (const [tf, a, cs] of [[ctx.tf5 || '5分足', ctx.a5, ctx.cs5], ['15分足', ctx.a15, ctx.cs15]]) {
       if (!a || !cs) continue;
       for (const p of a.patterns.filter(p => p.state === 'confirmed' && MAJOR.includes(p.key))) {
         const id = `${tf}-${p.key}-${cs[p.anchor].time}`; nowIds.push(id);
@@ -725,10 +725,10 @@ async function scan() {
     const [c4, c1d] = await Promise.all([candles("4hour"), candles("1day")]);
     t4 = FXA.trendOf(FXA.closedOnly(c4, 14400, now)); t1d = FXA.trendOf(FXA.closedOnly(c1d, 86400, now));
     const wH = cs60.slice(-400), aH = FXA.analyze(wH), ovH = FXA.overall(aH, t4, t1d);
-    const dH = FXA.decide(engH, { time: lastH.time + 3600, a5: aH, a15: null, cs5: wH, cs15: null, ov: ovH });
+    const dH = FXA.decide(engH, { time: lastH.time + 3600, a5: aH, a15: null, cs5: wH, cs15: null, ov: ovH, tf5: "1時間足" });
     engH = dH.st; notesH = dH.notes; judgeH = ovH.judge; confH = ovH.conf; h1Bar = lastH.time;
     for (const n of notesH) {
-      const { data: ins } = await sb.from("fx_notices").insert({ kind: n.kind, dir: n.dir, conf: n.conf, title: n.title + "(1時間足)", body: n.body, price: lastH.close, source: "live_h1" }).select("id").single();
+      const { data: ins } = await sb.from("fx_notices").insert({ kind: n.kind, dir: n.dir, conf: n.conf, title: n.title + (n.kind === "buy" || n.kind === "sell" ? "(1時間足)" : ""), body: n.body, price: lastH.close, source: "live_h1" }).select("id").single();
       n.id = ins?.id;
     }
     closedH.push(...FXA.onNotes(bookH, notesH, lastH.time + 3600, lastH.close).closed);
@@ -749,7 +749,7 @@ async function scan() {
     for (const s of subs ?? []) for (const n of notesH) {
       try {
         await webpush.sendNotification(s.sub, JSON.stringify({ kind: n.kind, url: APP_URL,
-          title: `${n.title}(1時間足) 信頼度${n.conf}%`, body: `${lastH.close.toFixed(3)}${n.body ? " / " + n.body : ""} / 4時間足:${t4?.text ?? "-"} 日足:${t1d?.text ?? "-"}` }), { TTL: 1800, urgency: "high" });
+          title: `${n.title}${n.kind === "buy" || n.kind === "sell" ? "(1時間足)" : ""} 信頼度${n.conf}%`, body: `${lastH.close.toFixed(3)}${n.body ? " / " + n.body : ""} / 4時間足:${t4?.text ?? "-"} 日足:${t1d?.text ?? "-"}` }), { TTL: 1800, urgency: "high" });
         sent++;
       } catch (e: any) {
         if (e?.statusCode === 404 || e?.statusCode === 410) await sb.from("fx_push_subs").delete().eq("endpoint", s.endpoint);

@@ -486,7 +486,7 @@ const FXA = (() => {
       st.notifiedJudge = ov.judge; st.notifiedAt = time;
     }
     const nowIds = [];
-    for (const [tf, a, cs] of [['5分足', ctx.a5, ctx.cs5], ['15分足', ctx.a15, ctx.cs15]]) {
+    for (const [tf, a, cs] of [[ctx.tf5 || '5分足', ctx.a5, ctx.cs5], ['15分足', ctx.a15, ctx.cs15]]) {
       if (!a || !cs) continue;
       for (const p of a.patterns.filter(p => p.state === 'confirmed' && MAJOR.includes(p.key))) {
         const id = `${tf}-${p.key}-${cs[p.anchor].time}`; nowIds.push(id);
